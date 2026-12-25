@@ -1,6 +1,6 @@
-import { siteURL, routePath, normalizeProjectId } from '../assets/site.js';
-export const ENTRY_KEY='orocoa-webdemo-project-entry';
-const projectId=id=>normalizeProjectId(id)||'tuneshape';
+import { siteURL, routePath, defaultProjectId, normalizeProjectId } from '../assets/site.js';
+export const ENTRY_KEY='portfolio-project-entry';
+const projectId=id=>normalizeProjectId(id)||defaultProjectId;
 const position=value=>Math.max(0,Math.min(100000,Number(value)||0));
 export const detailURL=id=>siteURL('project/about/?project='+encodeURIComponent(projectId(id)));
 export const indexURL=id=>siteURL('project/?project='+encodeURIComponent(projectId(id)));

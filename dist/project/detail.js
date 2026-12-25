@@ -11,9 +11,11 @@ const number = value => String(value + 1).padStart(2, '0');
 const icon = '<span class="vi-icon" data-icon="arrow-up-right" aria-hidden="true"></span>';
 
 function resourceMarkup(resource) {
- if (resource.kind === 'report-notice') return '<button type="button" data-report-notice>' + escape(resource.label) + icon + '</button>';
  const href = safeURL(resource.href);
- return href ? '<a href="' + href + '" target="_blank" rel="noopener noreferrer">' + escape(resource.label) + icon + '</a>' : '';
+ if (!href) return '';
+ const primary = resource.primary ? ' data-primary="true"' : '';
+ const external = href.startsWith('https://') ? ' target="_blank" rel="noopener noreferrer"' : '';
+ return '<a href="' + href + '"' + primary + external + '>' + escape(resource.label) + icon + '</a>';
 }
 
 function figure(frame, index) {
@@ -166,7 +168,7 @@ export function renderProjectDetail({ project, index = 0, projects = [], preserv
   const root = document.querySelector('#project-details');
   const summary = project.summary;
   const category = project.category;
-  const frames = [project.cover].map(src => ({
+  const frames = (Array.isArray(project.gallery) && project.gallery.length ? project.gallery : [project.cover]).map(src => ({
     ...(project.media[src] || {}), src, label: project.media[src]?.note || project.title,
     monochrome: false,
   }));

@@ -4,7 +4,6 @@ import './copy.js';
 import { loadProjects, groups } from './data.js';
 import { detailURL, indexURL, saveVisit, initialVisit, traverseOrigin, sanitizeVisit } from './navigation.js';
 import { text, getLanguage, onLanguageChange } from './language.js';
-import { createDocumentPreview } from './report-notice.js';
 import { phone } from '../assets/device-mode.js';
 import { createFadeMeta } from './fade-meta.js';
 import { createCaptionLayout } from './caption-layout.js';
@@ -76,8 +75,6 @@ const captionSize = new ResizeObserver(entries => {
 });
 captionSize.observe($('.project-caption'));
 const pauseVideos = () => $('#project-details').querySelectorAll('video').forEach(video => video.pause());
-const reportNotice = createDocumentPreview({onOpen:pauseVideos});
-const readers = {code:reportNotice,design:reportNotice,practice:reportNotice};
 function setActive(index, write = false) {
   active = mod(index,projects.length);
   const p = projects[active];
@@ -107,7 +104,6 @@ function select(index) {
 function step(direction) { skipIntro = true; if (scene) scene.step(direction); else setActive(active+direction,true); }
 function renderDetail(p, preserveMedia = false) {
   renderProjectDetail({ project: p, index: active, projects, preserveMedia });
-  readers[p.group]?.refreshLanguage(p.title);
 }
 
 function visibleParts() {
@@ -155,12 +151,13 @@ function projectOrigin() {
     listScroll: visit.listScroll, listX: visit.listX };
 }
 function updateTitle() {
-  document.title = mode === 'about' ? `${projects[active].title} — ${text('About','关于')} — orocoaweb` : text('All work — orocoaweb','全部项目 — orocoaweb');
+  const brand = projects[active]?.brand || 'Ray';
+  document.title = mode === 'about' ? `${projects[active].title} — ${text('About','关于')} — ${brand}` : text(`All work — ${brand}`,`全部作品 — ${brand}`);
   const canonical=document.querySelector('link[rel="canonical"]');
   if(canonical)canonical.href=canonical.dataset.siteRoot+(mode==='about'?'project/about/?project='+projects[active].id:'project/');
   const robots=document.querySelector('meta[name="robots"]');
   if(robots)robots.content=mode==='about'?'noindex, follow':'index, follow, max-image-preview:large';
-  const description=mode==='about'?projects[active].summary:text('Explore the 19-cover orocoaweb project gallery, starting with TuneShape, ? / Shift, Reprise and Mac Setup. View demo details and public GitHub repositories.','浏览 orocoaweb 的 19 个项目封面、演示详情和公开 GitHub 项目。');
+  const description=mode==='about'?projects[active].summary:text(`Explore ${brand}'s ${projects.length}-project portfolio gallery with live demos and source links.`,`浏览 ${brand} 的 ${projects.length} 个项目封面、在线体验与源码链接。`);
   for(const selector of ['meta[name="description"]','meta[property="og:description"]','meta[name="twitter:description"]']){const tag=document.querySelector(selector);if(tag)tag.content=description;}
   for(const selector of ['meta[property="og:title"]','meta[name="twitter:title"]']){const tag=document.querySelector(selector);if(tag)tag.content=document.title;}
   const socialURL=document.querySelector('meta[property="og:url"]');if(socialURL&&canonical)socialURL.content=canonical.href;
@@ -354,7 +351,7 @@ document.addEventListener('click', event => {
 });
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && document.body.hasAttribute('data-project-menu')) { event.preventDefault(); setMenu(false, true); return; }
-  if (busy || event.altKey || event.ctrlKey || event.metaKey || Object.values(readers).some(reader => reader.isOpen) || event.target.closest('input,textarea,select,[contenteditable=true]')) return;
+  if (busy || event.altKey || event.ctrlKey || event.metaKey || event.target.closest('input,textarea,select,[contenteditable=true]')) return;
   if (mode === 'about') { if (event.key === 'Escape') returnToOrigin(); return; }
   if (['ArrowDown','ArrowRight','ArrowUp','ArrowLeft','Home','End'].includes(event.key)) {
     event.preventDefault();
