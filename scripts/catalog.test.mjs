@@ -14,6 +14,7 @@ async function load(language, base = '/') {
     readJson('../dist/content/site-meta.json'),
   ]);
   const context = vm.createContext({
+    basePath: base,
     projectIds,
     siteURL: s => base + s,
     getLanguage: () => language,
@@ -75,6 +76,7 @@ test('multi-image gallery frames resolve with base prefix', async () => {
   ];
   const base = '/webdemo/';
   const context = vm.createContext({
+    basePath: base,
     projectIds,
     siteURL: s => base + s,
     getLanguage: () => 'zh',

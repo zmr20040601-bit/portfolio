@@ -175,7 +175,7 @@ Running `node scripts/sync-site.mjs` (automatically executed before `scripts/ser
   - Replace hardcoded `https://webdemo.kai-nex.com/` with the configured `site.origin` from `content/site.config.json`.
   - Automatically invoke `syncSite()` before packaging (or keep `sync` composable and called by `dev` & `build`).
 - **`scripts/check.mjs`**:
-  - Preserve all security & quality checks (no symlinks, allowed extensions, no EXIF/XMP image metadata, no `/Users/` or secret leaks, JS syntax check, unused runtime file check, cover existence check).
+  - Preserve all security & quality checks (no symlinks, allowed extensions, no EXIF/XMP image metadata, no local home-directory paths or secret leaks, JS syntax check, unused runtime file check, cover existence check).
   - Update project/content assertions to validate against `content/site.config.json` dynamically (arbitrary project count >= 4, flexible `/media/` filenames with `.webp`/`.png`/`.svg`/`.jpg`/`.jpeg`, valid `groups`, and valid `/writing/` generated pages) instead of hardcoded `I'm orocoa`, `19` projects, or `TuneShape`.
 - **Tests (`scripts/*.test.mjs`)**:
   - Update `catalog.test.mjs`, `navigation.test.mjs`, `seo.test.mjs`, and `security.test.mjs` to reflect the config-driven catalog, default Chinese behavior, and `/writing/` routes.

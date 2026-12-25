@@ -1,5 +1,5 @@
 import { getLanguage, text } from './language.js';
-import { siteURL, projectIds } from '../assets/site.js';
+import { basePath, siteURL, projectIds } from '../assets/site.js';
 
 /* SYNC:GROUPS-START */
 export const groups = [{"id":"agent","label":"AI Agent","labelZh":"AI Agent"},{"id":"backend","label":"Backend & Systems","labelZh":"后端与系统"},{"id":"labs","label":"Tools & Labs","labelZh":"工程实验"}];
@@ -12,6 +12,7 @@ const mediaPathPattern = /\/media\/[A-Za-z0-9._-]+\.(?:webp|png|svg|jpe?g)$/i;
 function resolveLocalHref(url) {
   if (!url) return '';
   if (url.startsWith('https://')) return url;
+  if (typeof basePath === 'string' && url.startsWith(basePath)) return url;
   return siteURL(url.replace(/^\/+/, ''));
 }
 

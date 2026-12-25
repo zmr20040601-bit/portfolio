@@ -1,10 +1,21 @@
-import { readdir, readFile, writeFile, mkdir, rm } from 'node:fs/promises';
+import { readdir, readFile, writeFile, mkdir, rm, rename } from 'node:fs/promises';
+import { randomBytes } from 'node:crypto';
 import { resolve, extname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { compilePost } from './markdown.mjs';
 import { syncMediaDirectory } from './media-sanitize.mjs';
 
 const defaultRoot = resolve(import.meta.dirname, '..');
+
+async function writeAtomic(filePath, content) {
+  try {
+    const existing = await readFile(filePath, 'utf8');
+    if (existing === content) return;
+  } catch {}
+  const tmp = `${filePath}.${process.pid}.${randomBytes(4).toString('hex')}.tmp`;
+  await writeFile(tmp, content, 'utf8');
+  await rename(tmp, filePath);
+}
 
 const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
@@ -357,7 +368,7 @@ ${listItems}
 </body>
 </html>
 `;
-  await writeFile(resolve(writingDir, 'index.html'), indexHtml);
+  await writeAtomic(resolve(writingDir, 'index.html'), indexHtml);
 
   for (let i = 0; i < posts.length; i++) {
     const post = posts[i];
@@ -416,7 +427,7 @@ ${post.html}
 </body>
 </html>
 `;
-    await writeFile(resolve(postDir, 'index.html'), postHtml);
+    await writeAtomic(resolve(postDir, 'index.html'), postHtml);
   }
 }
 
@@ -483,11 +494,11 @@ export async function syncSite({ rootDir = defaultRoot } = {}) {
   };
 
   await Promise.all([
-    writeFile(resolve(distContentDir, 'projects.json'), JSON.stringify(catalogRows, null, 2) + '\n'),
-    writeFile(resolve(distContentDir, 'display.json'), JSON.stringify(display, null, 2) + '\n'),
-    writeFile(resolve(distContentDir, 'project-details.json'), JSON.stringify(projectDetails, null, 2) + '\n'),
-    writeFile(resolve(distContentDir, 'posts.json'), JSON.stringify(postsIndex, null, 2) + '\n'),
-    writeFile(resolve(distContentDir, 'site-meta.json'), JSON.stringify(siteMeta, null, 2) + '\n'),
+    writeAtomic(resolve(distContentDir, 'projects.json'), JSON.stringify(catalogRows, null, 2) + '\n'),
+    writeAtomic(resolve(distContentDir, 'display.json'), JSON.stringify(display, null, 2) + '\n'),
+    writeAtomic(resolve(distContentDir, 'project-details.json'), JSON.stringify(projectDetails, null, 2) + '\n'),
+    writeAtomic(resolve(distContentDir, 'posts.json'), JSON.stringify(postsIndex, null, 2) + '\n'),
+    writeAtomic(resolve(distContentDir, 'site-meta.json'), JSON.stringify(siteMeta, null, 2) + '\n'),
   ]);
 
   // 2. Sync dist/assets/site.js and dist/assets/language.js
@@ -505,19 +516,19 @@ const aliases = Object.fromEntries(projectIds.map((id, index) => ['project-' + S
 export const normalizeProjectId = id => typeof id !== 'string' ? null : projectIds.includes(id) ? id : Object.hasOwn(aliases, id) ? aliases[id] : null;
 export const isProjectId = id => normalizeProjectId(id) !== null;
 `;
-  await writeFile(resolve(distDir, 'assets/site.js'), siteJs);
+  await writeAtomic(resolve(distDir, 'assets/site.js'), siteJs);
 
   const langPath = resolve(distDir, 'assets/language.js');
   const langSrc = await readFile(langPath, 'utf8');
   const storageSlug = site.brand.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'portfolio';
-  await writeFile(langPath, replaceMarker(langSrc, 'LANG',
+  await writeAtomic(langPath, replaceMarker(langSrc, 'LANG',
     `const storageKey = ${JSON.stringify(`${storageSlug}-portfolio-language`)};\nconst defaultLanguage = ${JSON.stringify(site.defaultLanguage)};`,
     'js'));
 
   // 3. Sync dist/home/greeting.js, dist/home/copy.js, dist/fields/fields.js, dist/profile/copy.js, dist/project/copy.js
   const greetingPath = resolve(distDir, 'home/greeting.js');
   const greetingSrc = await readFile(greetingPath, 'utf8');
-  await writeFile(greetingPath, replaceMarker(greetingSrc, 'GREETING',
+  await writeAtomic(greetingPath, replaceMarker(greetingSrc, 'GREETING',
     `const words = ${JSON.stringify({ en: hero.greeting.en, zh: hero.greeting.zh })};\nconst explore = document.querySelector('#explore-label');\nconst exploreWords = ${JSON.stringify({ en: hero.exploreLabel.en, zh: hero.exploreLabel.zh })};`,
     'js'));
 
@@ -546,12 +557,12 @@ onLanguageChange(() => {
   if (message) status.textContent = text(...message);
 });
 `;
-  await writeFile(resolve(distDir, 'home/copy.js'), homeCopyJs);
+  await writeAtomic(resolve(distDir, 'home/copy.js'), homeCopyJs);
 
   const fieldsPath = resolve(distDir, 'fields/fields.js');
   const fieldsSrc = await readFile(fieldsPath, 'utf8');
   const chineseFields = featured.map(p => ({ title: p.zh.title, lines: p.zh.tagline || [p.zh.summary] }));
-  await writeFile(fieldsPath, replaceMarker(fieldsSrc, 'FIELDS-COPY',
+  await writeAtomic(fieldsPath, replaceMarker(fieldsSrc, 'FIELDS-COPY',
     `const chineseCopy = ${JSON.stringify(chineseFields, null, 2)};\nconst promptCopy = ${JSON.stringify({ en: hero.prompt.en, zh: hero.prompt.zh })};`,
     'js'));
 
@@ -590,7 +601,7 @@ onLanguageChange(() => {
 bindTranslations(${JSON.stringify(profileTranslations, null, 2)});
 export const chineseStatements = ${JSON.stringify(profile.statements.zh.map(sanitizeRichInline), null, 2)};
 `;
-  await writeFile(resolve(distDir, 'profile/copy.js'), profileCopyJs);
+  await writeAtomic(resolve(distDir, 'profile/copy.js'), profileCopyJs);
 
   const projectCopyJs = `import { bindTranslations } from './language.js';
 
@@ -611,13 +622,13 @@ bindTranslations([
   { selector: '#project-about', attribute: 'aria-label', en: 'About the selected project', zh: '当前项目详情' },
 ]);
 `;
-  await writeFile(resolve(distDir, 'project/copy.js'), projectCopyJs);
+  await writeAtomic(resolve(distDir, 'project/copy.js'), projectCopyJs);
 
   // Forward-compatible sync for dist/project/data.js groups/brand markers (added in Task 4).
   const projectDataPath = resolve(distDir, 'project/data.js');
   const projectDataSrc = await readFile(projectDataPath, 'utf8');
   if (projectDataSrc.includes('/* SYNC:GROUPS-START */')) {
-    await writeFile(projectDataPath, replaceMarker(projectDataSrc, 'GROUPS',
+    await writeAtomic(projectDataPath, replaceMarker(projectDataSrc, 'GROUPS',
       `export const groups = ${JSON.stringify(groups)};`, 'js'));
   }
 
@@ -659,7 +670,7 @@ bindTranslations([
   homeHtml = replaceMarker(homeHtml, 'DIALOG', buildDialogMarkup(profile.contactDialog));
   homeHtml = replaceMarker(homeHtml, 'NOSCRIPT',
     `  <noscript><p>Browse the <a href="/project/">project index</a> or <a href="/writing/">writing</a>.</p></noscript>`);
-  await writeFile(homePath, homeHtml);
+  await writeAtomic(homePath, homeHtml);
 
   // 5. Sync dist/project/index.html & dist/project/about/index.html
   const projectNav = `    <nav class="project-navigation" aria-label="Project navigation">
@@ -692,7 +703,7 @@ bindTranslations([
     html = replaceMarker(html, 'PROJECT-NAV', projectNav);
     html = replaceMarker(html, 'PROJECT-SHELL', projectShell);
     html = replaceMarker(html, 'PROJECT-NOSCRIPT', `  <noscript><p>Browse <a href="/project/">all projects</a> or <a href="/writing/">writing</a>.</p></noscript>`);
-    await writeFile(filePath, html);
+    await writeAtomic(filePath, html);
   }
 
   // 6. Sync /writing/ static pages
@@ -706,8 +717,8 @@ bindTranslations([
     ...posts.map(p => `${site.origin}writing/posts/${p.slug}/`),
   ];
   const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapUrls.map(u => `  <url><loc>${escapeHtml(u)}</loc></url>`).join('\n')}\n</urlset>\n`;
-  await writeFile(resolve(distDir, 'sitemap.xml'), sitemapXml);
-  await writeFile(resolve(distDir, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${site.origin}sitemap.xml\n`);
+  await writeAtomic(resolve(distDir, 'sitemap.xml'), sitemapXml);
+  await writeAtomic(resolve(distDir, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${site.origin}sitemap.xml\n`);
 
   return { projectCount: projects.length, postCount: posts.length, defaultLanguage: site.defaultLanguage };
 }
