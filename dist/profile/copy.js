@@ -7,18 +7,22 @@ bindTranslations([
   },
   {
     "selector": "#connect-title .profile-heading-label",
+    "attribute": "text",
     "zh": "联系与入口"
   },
   {
     "selector": "#background-title .profile-heading-label",
+    "attribute": "text",
     "zh": "个人背景"
   },
   {
     "selector": "#recognition-title .profile-heading-label",
+    "attribute": "text",
     "zh": "作品与写作"
   },
   {
     "selector": ".profile-role",
+    "attribute": "text",
     "zh": "AI Agent & 后端开发 · 校招作品集"
   },
   {
@@ -27,6 +31,7 @@ bindTranslations([
   },
   {
     "selector": ".profile-year a",
+    "attribute": "text",
     "zh": "持续打磨可上线的工程项目"
   },
   {
@@ -44,26 +49,32 @@ bindTranslations([
   },
   {
     "selector": ".profile-links [data-connect-index=\"0\"] a",
+    "attribute": "text",
     "zh": "文章与想法"
   },
   {
     "selector": ".profile-links [data-connect-index=\"1\"] a",
+    "attribute": "text",
     "zh": "全部作品"
   },
   {
     "selector": ".profile-links [data-connect-index=\"2\"] a",
+    "attribute": "text",
     "zh": "GitHub"
   },
   {
     "selector": ".profile-links [data-connect-index=\"3\"] a",
+    "attribute": "text",
     "zh": "发送邮件"
   },
   {
     "selector": "#open-wechat",
+    "attribute": "text",
     "zh": "联系方式与直达"
   },
   {
     "selector": "#wechat-title",
+    "attribute": "text",
     "zh": "联系 Ray"
   },
   {
@@ -73,38 +84,67 @@ bindTranslations([
   },
   {
     "selector": ".wechat-handle",
+    "attribute": "text",
     "zh": "你可以在 content/site.config.json 里替换成自己的真实邮箱、GitHub 和简历链接。"
   },
   {
     "selector": ".profile-repositories [data-dialog-index=\"0\"] a",
+    "attribute": "text",
     "zh": "文章与想法 ↗"
   },
   {
     "selector": ".profile-repositories [data-dialog-index=\"1\"] a",
+    "attribute": "text",
     "zh": "全部项目画廊 ↗"
   },
   {
     "selector": ".profile-repositories [data-dialog-index=\"2\"] a",
+    "attribute": "text",
     "zh": "GitHub 主页 ↗"
   },
   {
     "selector": ".profile-repositories [data-dialog-index=\"3\"] a",
+    "attribute": "text",
     "zh": "邮箱：ray@example.com ↗"
   },
   {
+    "selector": ".profile-awards [data-highlight-index=\"0\"] strong",
+    "attribute": "text",
+    "zh": "AI Agent 项目 01"
+  },
+  {
     "selector": ".profile-awards [data-highlight-index=\"0\"] span",
+    "attribute": "text",
     "zh": "核心 AI Agent 项目，支持在线体验与源码查看。"
   },
   {
+    "selector": ".profile-awards [data-highlight-index=\"1\"] strong",
+    "attribute": "text",
+    "zh": "高并发后端服务 02"
+  },
+  {
     "selector": ".profile-awards [data-highlight-index=\"1\"] span",
+    "attribute": "text",
     "zh": "后端架构、稳定性与并发实践。"
   },
   {
+    "selector": ".profile-awards [data-highlight-index=\"2\"] strong",
+    "attribute": "text",
+    "zh": "文章与技术想法"
+  },
+  {
     "selector": ".profile-awards [data-highlight-index=\"2\"] span",
+    "attribute": "text",
     "zh": "记录 AI Agent 架构思考与后端工程复盘。"
   },
   {
+    "selector": ".profile-awards [data-highlight-index=\"3\"] strong",
+    "attribute": "text",
+    "zh": "全部项目画廊"
+  },
+  {
     "selector": ".profile-awards [data-highlight-index=\"3\"] span",
+    "attribute": "text",
     "zh": "在 3D 环形画廊里浏览全部项目与实验。"
   },
   {

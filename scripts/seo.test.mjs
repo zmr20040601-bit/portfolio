@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFile } from 'node:fs/promises';
-import { prepareDemo, validateSiteOrigin } from './build-demo.mjs';
+import { prepareDemo, validateSiteOrigin, rewriteSearchURLs } from './build-demo.mjs';
 import { securityHeaders } from './security-policy.mjs';
 
 test('deployment identity accepts an HTTPS origin and rejects credentials or extra URL components', () => {
@@ -65,4 +65,15 @@ test('client-side detail to gallery navigation restores indexability and removes
   assert.equal(tags.get('meta[name="robots"]').content, 'index, follow, max-image-preview:large');
   assert.equal(tags.get('link[rel="canonical"]').href, 'https://portfolio.example.com/portfolio/project/');
   assert.equal(document.title, 'All work — Ray');
+});
+
+test('rewriteSearchURLs rewrites SEO metadata without corrupting live demo URLs in JSON payloads', () => {
+  const json = '{"links":{"demo":{"url":"https://ray.example.com/agent"}}}';
+  const out = rewriteSearchURLs(json, '/webdemo/', 'https://preview.example.com', 'https://ray.example.com/', 'content/project-details.json');
+  assert.equal(out, json);
+  const metaHtml = '<link rel="canonical" href="https://ray.example.com/" data-site-root="https://ray.example.com/"><a href="https://ray.example.com/agent">Demo</a>';
+  const outHtml = rewriteSearchURLs(metaHtml, '/webdemo/', 'https://preview.example.com', 'https://ray.example.com/', 'index.html');
+  assert(outHtml.includes('rel="canonical" href="https://preview.example.com/webdemo/"'));
+  assert(outHtml.includes('data-site-root="https://preview.example.com/webdemo/"'));
+  assert(outHtml.includes('<a href="https://ray.example.com/agent">Demo</a>'));
 });

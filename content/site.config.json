@@ -821,24 +821,28 @@
     "highlights": [
       {
         "title": "AI Agent 项目 01",
+        "titleEn": "AI Agent Project 01",
         "descZh": "核心 AI Agent 项目，支持在线体验与源码查看。",
         "descEn": "Flagship AI Agent project with live demo.",
         "url": "/project/about/?project=agent-workspace"
       },
       {
         "title": "高并发后端服务 02",
+        "titleEn": "Backend Service 02",
         "descZh": "后端架构、稳定性与并发实践。",
         "descEn": "High-concurrency backend service architecture.",
         "url": "/project/about/?project=backend-gateway"
       },
       {
         "title": "文章与技术想法",
+        "titleEn": "Writing & Notes",
         "descZh": "记录 AI Agent 架构思考与后端工程复盘。",
         "descEn": "Engineering notes on AI Agents and backend systems.",
         "url": "/writing/"
       },
       {
         "title": "全部项目画廊",
+        "titleEn": "All Projects",
         "descZh": "在 3D 环形画廊里浏览全部项目与实验。",
         "descEn": "Browse all projects in the interactive ring gallery.",
         "url": "/project/"

@@ -24,10 +24,25 @@ export function validateSiteOrigin(value) {
   return url.origin;
 }
 
-export function rewriteSearchURLs(source, base, origin, configuredOrigin) {
-  let out = source.replaceAll('https://webdemo.kai-nex.com/', origin + base);
-  if (configuredOrigin) out = out.replaceAll(configuredOrigin, origin + base);
-  return out;
+export function rewriteSearchURLs(source, base, origin, configuredOrigin, filePath = '') {
+  const targets = ['https://webdemo.kai-nex.com/', ...(configuredOrigin ? [configuredOrigin] : [])];
+  const replacement = origin + base;
+  if (filePath.endsWith('.xml') || filePath.endsWith('.txt')) {
+    return targets.reduce((acc, t) => acc.replaceAll(t, replacement), source);
+  }
+  if (!filePath || filePath.endsWith('.html')) {
+    let out = source;
+    for (const target of targets) {
+      const escaped = target.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      // Rewrite only SEO/canonical/sharing metadata attributes, never arbitrary body/demo links.
+      out = out.replace(
+        new RegExp(`((?:rel="canonical"[^>]*?href=|data-site-root=|itemprop="url"[^>]*?href=|property="og:(?:url|image)"[^>]*?content=|name="twitter:image"[^>]*?content=)")${escaped}`, 'g'),
+        `$1${replacement}`
+      );
+    }
+    return out;
+  }
+  return source;
 }
 
 export function rewritePublicPaths(source, base) {
@@ -97,7 +112,7 @@ export async function prepareDemo({ base = '/webdemo/', siteOrigin, sync = true 
       if (!css.includes(file.path.slice('vi/fonts/'.length))) continue;
     }
     const text = ['.html', '.js', '.css', '.json', '.svg', '.txt', '.xml'].includes(extname(file.path));
-    let publicText = text ? rewriteSearchURLs(rewritePublicPaths(file.bytes.toString(), base), base, origin, configuredOrigin) : null;
+    let publicText = text ? rewriteSearchURLs(rewritePublicPaths(file.bytes.toString(), base), base, origin, configuredOrigin, file.path) : null;
     // One version for every script/style import prevents mixed modules after an update.
     if (publicText !== null) {
       publicText = publicText.replace(/(["'])((?:\/|\.\.?\/)[^"'\s]+\.(?:js|css))(["'])/g,

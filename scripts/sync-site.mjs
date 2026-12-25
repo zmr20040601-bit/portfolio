@@ -100,19 +100,37 @@ export function validateConfig(config) {
     }
     for (const frame of project.gallery || []) {
       if (!isSafeCover(frame.src)) throw Error(`Invalid gallery media path on "${project.id}": ${frame.src}`);
+      if (frame.width !== undefined && (!Number.isInteger(frame.width) || frame.width <= 0 || frame.width > 4096)) {
+        throw Error(`Invalid gallery width on "${project.id}"`);
+      }
+      if (frame.height !== undefined && (!Number.isInteger(frame.height) || frame.height <= 0 || frame.height > 4096)) {
+        throw Error(`Invalid gallery height on "${project.id}"`);
+      }
     }
   }
   if (featuredCount !== 4) throw Error(`Exactly 4 featured projects are required, found ${featuredCount}`);
 
   if (!profile?.name) throw Error('Missing profile.name');
+  for (const field of ['role', 'subtitle', 'timezoneNote', 'connectHeading', 'backgroundHeading', 'highlightsHeading']) {
+    if (!profile[field]?.zh || !profile[field]?.en) throw Error(`Missing profile.${field}.{zh,en}`);
+  }
+  if (!Array.isArray(profile.education) || profile.education.length === 0) throw Error('Missing profile.education');
+  if (!Array.isArray(profile.connectLinks)) throw Error('Missing profile.connectLinks');
+  if (!Array.isArray(profile.highlights)) throw Error('Missing profile.highlights');
+  if (!profile.contactDialog?.triggerZh || !profile.contactDialog?.triggerEn || !profile.contactDialog?.titleZh || !profile.contactDialog?.titleEn || !Array.isArray(profile.contactDialog?.items)) {
+    throw Error('Missing profile.contactDialog fields');
+  }
+  if (!Array.isArray(profile.statements?.zh) || !Array.isArray(profile.statements?.en) || profile.statements.zh.length !== profile.statements.en.length) {
+    throw Error('Missing or mismatched profile.statements.{zh,en}');
+  }
   if (profile.subtitleUrl && !isSafeWebUrl(profile.subtitleUrl)) throw Error(`Invalid URL for profile.subtitleUrl`);
-  for (const link of profile.connectLinks || []) {
+  for (const link of profile.connectLinks) {
     if (!isSafeContactUrl(link.url)) throw Error(`Invalid URL in profile.connectLinks: ${link.url}`);
   }
-  for (const item of profile.contactDialog?.items || []) {
+  for (const item of profile.contactDialog.items) {
     if (item.url && !isSafeContactUrl(item.url)) throw Error(`Invalid URL in profile.contactDialog.items: ${item.url}`);
   }
-  for (const item of profile.highlights || []) {
+  for (const item of profile.highlights) {
     if (!isSafeWebUrl(item.url)) throw Error(`Invalid URL in profile.highlights: ${item.url}`);
   }
   return config;
@@ -152,7 +170,7 @@ function buildProfileMarkup(profile) {
     `              <p>${escapeHtml(edu.primaryEn)}<span>${escapeHtml(edu.secondaryEn)}</span></p>`
   ).join('\n');
   const highlightItems = profile.highlights.map((item, i) =>
-    `              <li data-highlight-index="${i}"><a href="${escapeHtml(item.url)}"${linkAttrs(item.url)}><strong>${escapeHtml(item.title)}</strong><span>${escapeHtml(item.descEn)}</span></a></li>`
+    `              <li data-highlight-index="${i}"><a href="${escapeHtml(item.url)}"${linkAttrs(item.url)}><strong>${escapeHtml(item.titleEn || item.title)}</strong><span>${escapeHtml(item.descEn)}</span></a></li>`
   ).join('\n');
   const statements = profile.statements.en.map(s =>
     `        <p class="profile-statement">${sanitizeRichInline(s)}</p>`
@@ -230,15 +248,18 @@ function buildProjectListNav(groups, projects) {
 
 function buildProjectHead(config, { isAbout }) {
   const { site, projects } = config;
-  const pageTitle = isAbout ? `Project details — ${site.brand}` : `All work — ${site.brand}`;
-  const desc = site.description.en;
+  const lang = site.defaultLanguage;
+  const pageTitle = isAbout
+    ? (lang === 'zh' ? `项目详情 — ${site.brand}` : `Project details — ${site.brand}`)
+    : (lang === 'zh' ? `全部作品 — ${site.brand}` : `All work — ${site.brand}`);
+  const desc = site.description[lang] || site.description.en;
   const path = isAbout ? 'project/about/' : 'project/';
   const robots = isAbout ? 'noindex, follow' : 'index, follow, max-image-preview:large';
   const ogImage = `${site.origin}${projects[0].cover.replace(/^\//, '')}`;
   return `  <title>${escapeHtml(pageTitle)}</title><link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon-orocoa-20260929.png"><meta name="description" content="${escapeHtml(desc)}">
   <link rel="icon" type="image/png" href="/assets/favicon-orocoa-20260929.png">
   <link rel="stylesheet" href="/vi/tokens.css"><link rel="stylesheet" href="/vi/icons.css"><link rel="stylesheet" href="/vi/base.css">
-  <link rel="stylesheet" href="/assets/document-preview.css"><link rel="stylesheet" href="/project/project.css">
+  <link rel="stylesheet" href="/assets/document-preview.css"><link rel="stylesheet" href="/project/project.css"><link rel="stylesheet" href="/assets/project-cta.css">
   <script type="module" src="/project/app.js"></script>
   <script type="module" src="/vi/page-motion.js"></script>
   <!-- Public project identity and canonical search / sharing metadata. -->
@@ -252,8 +273,8 @@ function buildProjectHead(config, { isAbout }) {
   <meta property="og:url" content="${escapeHtml(site.origin + path)}">
   <meta property="og:image" content="${escapeHtml(ogImage)}">
   <meta property="og:image:alt" content="${escapeHtml(site.brand)} portfolio">
-  <meta property="og:locale" content="zh_CN">
-  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:locale" content="${lang === 'zh' ? 'zh_CN' : 'en_US'}">
+  <meta property="og:locale:alternate" content="${lang === 'zh' ? 'en_US' : 'zh_CN'}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="${escapeHtml(pageTitle)}">
   <meta name="twitter:description" content="${escapeHtml(desc)}">
@@ -285,6 +306,9 @@ async function loadPosts(postsDir) {
 
 async function syncWritingPages(distDir, config, posts) {
   const { site } = config;
+  const isZh = site.defaultLanguage !== 'en';
+  const htmlLang = isZh ? 'zh-CN' : 'en';
+  const pick = (zh, en) => (isZh ? zh : en);
   const writingDir = resolve(distDir, 'writing');
   const postsRoot = resolve(writingDir, 'posts');
   await mkdir(postsRoot, { recursive: true });
@@ -300,20 +324,22 @@ async function syncWritingPages(distDir, config, posts) {
 
   const allTags = [...new Set(posts.flatMap(p => p.tags))];
   const filterButtons = [
-    `<button class="ts-btn writing-tag" type="button" data-filter-tag="all" aria-pressed="true" data-zh="全部" data-en="All">全部</button>`,
+    `<button class="ts-btn writing-tag" type="button" data-filter-tag="all" aria-pressed="true" data-zh="全部" data-en="All">${pick('全部', 'All')}</button>`,
     ...allTags.map(tag => `<button class="ts-btn writing-tag" type="button" data-filter-tag="${escapeHtml(tag)}" aria-pressed="false">${escapeHtml(tag)}</button>`),
   ].join('\n        ');
 
   const listItems = posts.map(post => {
     const tagsAttr = post.tags.join('|');
     const pills = post.tags.map(t => `<span class="writing-pill">${escapeHtml(t)}</span>`).join('');
+    const readZh = `约 ${post.readingMinutes} 分钟阅读`;
+    const readEn = `${post.readingMinutes} min read`;
     return `      <li class="writing-item" data-tags="${escapeHtml(tagsAttr)}">
         <a class="writing-card" href="/writing/posts/${escapeHtml(post.slug)}/">
           <time class="writing-card-date" datetime="${escapeHtml(post.date)}">${escapeHtml(post.date)}</time>
           <div class="writing-card-body">
-            <h2 class="writing-card-title" data-zh="${escapeHtml(post.title)}" data-en="${escapeHtml(post.titleEn)}">${escapeHtml(post.title)}</h2>
-            <p class="writing-card-summary" data-zh="${escapeHtml(post.summary)}" data-en="${escapeHtml(post.summaryEn)}">${escapeHtml(post.summary)}</p>
-            <div class="writing-card-meta">${pills}<span data-zh="约 ${post.readingMinutes} 分钟阅读" data-en="${post.readingMinutes} min read">约 ${post.readingMinutes} 分钟阅读</span></div>
+            <h2 class="writing-card-title" data-zh="${escapeHtml(post.title)}" data-en="${escapeHtml(post.titleEn)}">${escapeHtml(pick(post.title, post.titleEn))}</h2>
+            <p class="writing-card-summary" data-zh="${escapeHtml(post.summary)}" data-en="${escapeHtml(post.summaryEn)}">${escapeHtml(pick(post.summary, post.summaryEn))}</p>
+            <div class="writing-card-meta">${pills}<span data-zh="${readZh}" data-en="${readEn}">${pick(readZh, readEn)}</span></div>
           </div>
           <span class="writing-card-arrow" aria-hidden="true"><span class="vi-icon" data-icon="arrow-up-right"></span></span>
         </a>
@@ -321,25 +347,25 @@ async function syncWritingPages(distDir, config, posts) {
   }).join('\n');
 
   const headerHtml = ({ backHref, backZh, backEn }) => `  <header class="writing-header">
-    <a class="ts-btn ts-btn--icon" href="${escapeHtml(backHref)}" aria-label="${escapeHtml(backZh)}" data-aria-zh="${escapeHtml(backZh)}" data-aria-en="${escapeHtml(backEn)}"><span class="vi-icon" data-icon="chevron-left" aria-hidden="true"></span></a>
+    <a class="ts-btn ts-btn--icon" href="${escapeHtml(backHref)}" aria-label="${escapeHtml(pick(backZh, backEn))}" data-aria-zh="${escapeHtml(backZh)}" data-aria-en="${escapeHtml(backEn)}"><span class="vi-icon" data-icon="chevron-left" aria-hidden="true"></span></a>
     <nav class="writing-nav" aria-label="Primary">
-      <a class="ts-btn" href="/project/" data-zh="作品画廊" data-en="Projects">作品画廊</a>
-      <a class="ts-btn" href="/writing/" aria-current="page" data-zh="文章与想法" data-en="Writing">文章与想法</a>
+      <a class="ts-btn" href="/project/" data-zh="作品画廊" data-en="Projects">${pick('作品画廊', 'Projects')}</a>
+      <a class="ts-btn" href="/writing/" aria-current="page" data-zh="文章与想法" data-en="Writing">${pick('文章与想法', 'Writing')}</a>
     </nav>
     <div class="writing-lang" role="group" aria-label="Language">
-      <button id="writing-lang-zh" class="ts-btn" type="button" lang="zh-CN" aria-pressed="true">中</button>
-      <button id="writing-lang-en" class="ts-btn" type="button" lang="en" aria-pressed="false">EN</button>
+      <button id="writing-lang-zh" class="ts-btn" type="button" lang="zh-CN" aria-pressed="${isZh}">中</button>
+      <button id="writing-lang-en" class="ts-btn" type="button" lang="en" aria-pressed="${!isZh}">EN</button>
     </div>
   </header>`;
 
   const indexTitleZh = `文章与想法 — ${site.brand}`;
   const indexTitleEn = `Writing & Notes — ${site.brand}`;
   const indexHtml = `<!doctype html>
-<html lang="zh-CN">
+<html lang="${htmlLang}">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <title data-zh="${escapeHtml(indexTitleZh)}" data-en="${escapeHtml(indexTitleEn)}">${escapeHtml(indexTitleZh)}</title>
-  <meta name="description" content="${escapeHtml(site.description.zh)}">
+  <title data-zh="${escapeHtml(indexTitleZh)}" data-en="${escapeHtml(indexTitleEn)}">${escapeHtml(pick(indexTitleZh, indexTitleEn))}</title>
+  <meta name="description" content="${escapeHtml(pick(site.description.zh, site.description.en))}">
   <link rel="icon" type="image/png" href="/assets/favicon-orocoa-20260929.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon-orocoa-20260929.png">
   <link rel="stylesheet" href="/vi/tokens.css"><link rel="stylesheet" href="/vi/icons.css"><link rel="stylesheet" href="/vi/base.css"><link rel="stylesheet" href="/writing/writing.css">
@@ -353,9 +379,9 @@ async function syncWritingPages(distDir, config, posts) {
 ${headerHtml({ backHref: '/#profile', backZh: '返回首页', backEn: 'Back to home' })}
   <main class="writing-main">
     <section class="writing-hero">
-      <p class="writing-kicker" data-zh="${escapeHtml(site.brand)} · 工程随笔" data-en="${escapeHtml(site.brand)} · NOTES">${escapeHtml(site.brand)} · 工程随笔</p>
-      <h1 class="writing-title" data-zh="文章与想法" data-en="Writing & Notes">文章与想法</h1>
-      <p class="writing-lead" data-zh="记录我在 AI Agent、后端架构与工程落地中的实践复盘和思考。新增文章只需在 content/posts/ 放入 Markdown 文件。" data-en="Engineering notes and architecture thoughts on AI Agents, backend systems, and practical software design.">记录我在 AI Agent、后端架构与工程落地中的实践复盘和思考。新增文章只需在 content/posts/ 放入 Markdown 文件。</p>
+      <p class="writing-kicker" data-zh="${escapeHtml(site.brand)} · 工程随笔" data-en="${escapeHtml(site.brand)} · NOTES">${escapeHtml(pick(`${site.brand} · 工程随笔`, `${site.brand} · NOTES`))}</p>
+      <h1 class="writing-title" data-zh="文章与想法" data-en="Writing & Notes">${pick('文章与想法', 'Writing &amp; Notes')}</h1>
+      <p class="writing-lead" data-zh="记录我在 AI Agent、后端架构与工程落地中的实践复盘和思考。" data-en="Engineering notes and architecture thoughts on AI Agents, backend systems, and practical software design.">${pick('记录我在 AI Agent、后端架构与工程落地中的实践复盘和思考。', 'Engineering notes and architecture thoughts on AI Agents, backend systems, and practical software design.')}</p>
     </section>
     <div class="writing-filters" role="group" aria-label="Filter by tag">
       ${filterButtons}
@@ -363,7 +389,7 @@ ${headerHtml({ backHref: '/#profile', backZh: '返回首页', backEn: 'Back to h
     <ul class="writing-list">
 ${listItems}
     </ul>
-    <p class="writing-empty" hidden data-zh="该标签下暂无文章。" data-en="No articles match this tag yet.">该标签下暂无文章。</p>
+    <p class="writing-empty" hidden data-zh="该标签下暂无文章。" data-en="No articles match this tag yet.">${pick('该标签下暂无文章。', 'No articles match this tag yet.')}</p>
   </main>
 </body>
 </html>
@@ -379,17 +405,19 @@ ${listItems}
     const pills = post.tags.map(t => `<span class="writing-pill">${escapeHtml(t)}</span>`).join('');
     const titleZh = `${post.title} — ${site.brand}`;
     const titleEn = `${post.titleEn} — ${site.brand}`;
+    const readZh = `约 ${post.readingMinutes} 分钟阅读`;
+    const readEn = `${post.readingMinutes} min read`;
     const pagerLinks = [
-      prev ? `<a class="ts-btn" href="/writing/posts/${escapeHtml(prev.slug)}/" data-zh="← ${escapeHtml(prev.title)}" data-en="← ${escapeHtml(prev.titleEn)}">← ${escapeHtml(prev.title)}</a>` : '',
-      next ? `<a class="ts-btn" href="/writing/posts/${escapeHtml(next.slug)}/" data-zh="${escapeHtml(next.title)} →" data-en="${escapeHtml(next.titleEn)} →">${escapeHtml(next.title)} →</a>` : '',
+      prev ? `<a class="ts-btn" href="/writing/posts/${escapeHtml(prev.slug)}/" data-zh="← ${escapeHtml(prev.title)}" data-en="← ${escapeHtml(prev.titleEn)}">← ${escapeHtml(pick(prev.title, prev.titleEn))}</a>` : '',
+      next ? `<a class="ts-btn" href="/writing/posts/${escapeHtml(next.slug)}/" data-zh="${escapeHtml(next.title)} →" data-en="${escapeHtml(next.titleEn)} →">${escapeHtml(pick(next.title, next.titleEn))} →</a>` : '',
     ].filter(Boolean).join('\n        ');
 
     const postHtml = `<!doctype html>
-<html lang="zh-CN">
+<html lang="${htmlLang}">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <title data-zh="${escapeHtml(titleZh)}" data-en="${escapeHtml(titleEn)}">${escapeHtml(titleZh)}</title>
-  <meta name="description" content="${escapeHtml(post.summary)}">
+  <title data-zh="${escapeHtml(titleZh)}" data-en="${escapeHtml(titleEn)}">${escapeHtml(pick(titleZh, titleEn))}</title>
+  <meta name="description" content="${escapeHtml(pick(post.summary, post.summaryEn))}">
   <link rel="icon" type="image/png" href="/assets/favicon-orocoa-20260929.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon-orocoa-20260929.png">
   <link rel="stylesheet" href="/vi/tokens.css"><link rel="stylesheet" href="/vi/icons.css"><link rel="stylesheet" href="/vi/base.css"><link rel="stylesheet" href="/writing/writing.css">
@@ -406,19 +434,19 @@ ${headerHtml({ backHref: '/writing/', backZh: '返回文章列表', backEn: 'Bac
       <header class="post-header">
         <div class="post-meta-row">
           <time datetime="${escapeHtml(post.date)}">${escapeHtml(post.date)}</time>
-          <span data-zh="约 ${post.readingMinutes} 分钟阅读" data-en="${post.readingMinutes} min read">约 ${post.readingMinutes} 分钟阅读</span>
+          <span data-zh="${readZh}" data-en="${readEn}">${pick(readZh, readEn)}</span>
           ${pills}
         </div>
-        <h1 class="post-title" data-zh="${escapeHtml(post.title)}" data-en="${escapeHtml(post.titleEn)}">${escapeHtml(post.title)}</h1>
-        <p class="post-summary" data-zh="${escapeHtml(post.summary)}" data-en="${escapeHtml(post.summaryEn)}">${escapeHtml(post.summary)}</p>
-        <p class="post-lang-note" data-lang-note hidden>This note is written in Chinese; navigation and summaries are translated into English.</p>
+        <h1 class="post-title" data-zh="${escapeHtml(post.title)}" data-en="${escapeHtml(post.titleEn)}">${escapeHtml(pick(post.title, post.titleEn))}</h1>
+        <p class="post-summary" data-zh="${escapeHtml(post.summary)}" data-en="${escapeHtml(post.summaryEn)}">${escapeHtml(pick(post.summary, post.summaryEn))}</p>
+        <p class="post-lang-note" data-lang-note${isZh ? ' hidden' : ''}>This note is written in Chinese; navigation and summaries are translated into English.</p>
       </header>
       <div class="post-body">
 ${post.html}
       </div>
     </article>
     <footer class="post-footer">
-      <a class="ts-btn" href="/writing/" data-zh="← 全部文章" data-en="← All Writing">← 全部文章</a>
+      <a class="ts-btn" href="/writing/" data-zh="← 全部文章" data-en="← All Writing">${pick('← 全部文章', '← All Writing')}</a>
       <nav class="post-pager" aria-label="Adjacent articles">
         ${pagerLinks}
       </nav>
@@ -568,12 +596,12 @@ onLanguageChange(() => {
 
   const profileTranslations = [
     { selector: '#profile', attribute: 'aria-label', zh: `关于 ${profile.name}` },
-    { selector: '#connect-title .profile-heading-label', zh: profile.connectHeading.zh },
-    { selector: '#background-title .profile-heading-label', zh: profile.backgroundHeading.zh },
-    { selector: '#recognition-title .profile-heading-label', zh: profile.highlightsHeading.zh },
-    { selector: '.profile-role', zh: profile.role.zh },
+    { selector: '#connect-title .profile-heading-label', attribute: 'text', zh: profile.connectHeading.zh },
+    { selector: '#background-title .profile-heading-label', attribute: 'text', zh: profile.backgroundHeading.zh },
+    { selector: '#recognition-title .profile-heading-label', attribute: 'text', zh: profile.highlightsHeading.zh },
+    { selector: '.profile-role', attribute: 'text', zh: profile.role.zh },
     { selector: '.profile-timezone', zh: sanitizeRichInline(profile.timezoneNote.zh) },
-    { selector: '.profile-year a', zh: profile.subtitle.zh },
+    { selector: '.profile-year a', attribute: 'text', zh: profile.subtitle.zh },
     { selector: '#beijing-time', attribute: 'aria-label', zh: '当前北京时间' },
     ...profile.education.map((edu, i) => ({
       selector: `.profile-education p:nth-child(${i + 1})`,
@@ -581,20 +609,22 @@ onLanguageChange(() => {
     })),
     ...profile.connectLinks.map((link, i) => ({
       selector: `.profile-links [data-connect-index="${i}"] a`,
+      attribute: 'text',
       zh: link.labelZh,
     })),
-    { selector: '#open-wechat', zh: profile.contactDialog.triggerZh },
-    { selector: '#wechat-title', zh: profile.contactDialog.titleZh },
+    { selector: '#open-wechat', attribute: 'text', zh: profile.contactDialog.triggerZh },
+    { selector: '#wechat-title', attribute: 'text', zh: profile.contactDialog.titleZh },
     { selector: '.wechat-close', attribute: 'aria-label', zh: `关闭${profile.contactDialog.titleZh}` },
-    { selector: '.wechat-handle', zh: profile.contactDialog.noteZh },
+    { selector: '.wechat-handle', attribute: 'text', zh: profile.contactDialog.noteZh },
     ...profile.contactDialog.items.map((item, i) => ({
       selector: `.profile-repositories [data-dialog-index="${i}"] ${item.url ? 'a' : 'span'}`,
+      attribute: 'text',
       zh: item.url ? `${item.labelZh} ↗` : item.labelZh,
     })),
-    ...profile.highlights.map((item, i) => ({
-      selector: `.profile-awards [data-highlight-index="${i}"] span`,
-      zh: item.descZh,
-    })),
+    ...profile.highlights.flatMap((item, i) => [
+      { selector: `.profile-awards [data-highlight-index="${i}"] strong`, attribute: 'text', zh: item.title },
+      { selector: `.profile-awards [data-highlight-index="${i}"] span`, attribute: 'text', zh: item.descZh },
+    ]),
     { selector: '.profile-statements', attribute: 'aria-label', zh: `关于 ${profile.name}` },
   ];
   const profileCopyJs = `import { bindTranslations } from '../assets/language.js';
@@ -633,11 +663,14 @@ bindTranslations([
   }
 
   // 4. Sync dist/index.html
+  const defaultLang = site.defaultLanguage;
+  const htmlLang = defaultLang === 'zh' ? 'zh-CN' : 'en';
   const ogImage = `${site.origin}${firstProject.cover.replace(/^\//, '')}`;
   const homePath = resolve(distDir, 'index.html');
   let homeHtml = await readFile(homePath, 'utf8');
+  homeHtml = homeHtml.replace(/<html lang="[^"]*">/, `<html lang="${htmlLang}">`);
   homeHtml = replaceMarker(homeHtml, 'HEAD-META',
-    `  <meta name="theme-color" content="#000000"><meta name="description" content="${escapeHtml(site.description.en)}">\n  <title>${escapeHtml(site.title.en)}</title>`);
+    `  <meta name="theme-color" content="#000000"><meta name="description" content="${escapeHtml(site.description[defaultLang])}">\n  <title>${escapeHtml(site.title[defaultLang])}</title>`);
   homeHtml = replaceMarker(homeHtml, 'SEO',
     `  <!-- Public project identity and canonical search / sharing metadata. -->
   <link rel="canonical" href="${escapeHtml(site.origin)}" data-site-root="${escapeHtml(site.origin)}">
@@ -645,16 +678,16 @@ bindTranslations([
   <meta name="author" content="${escapeHtml(site.brand)}">
   <meta property="og:site_name" content="${escapeHtml(site.brand)}">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="${escapeHtml(site.title.en)}">
-  <meta property="og:description" content="${escapeHtml(site.description.en)}">
+  <meta property="og:title" content="${escapeHtml(site.title[defaultLang])}">
+  <meta property="og:description" content="${escapeHtml(site.description[defaultLang])}">
   <meta property="og:url" content="${escapeHtml(site.origin)}">
   <meta property="og:image" content="${escapeHtml(ogImage)}">
   <meta property="og:image:alt" content="${escapeHtml(site.brand)} interactive portfolio">
-  <meta property="og:locale" content="zh_CN">
-  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:locale" content="${defaultLang === 'zh' ? 'zh_CN' : 'en_US'}">
+  <meta property="og:locale:alternate" content="${defaultLang === 'zh' ? 'en_US' : 'zh_CN'}">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="${escapeHtml(site.title.en)}">
-  <meta name="twitter:description" content="${escapeHtml(site.description.en)}">
+  <meta name="twitter:title" content="${escapeHtml(site.title[defaultLang])}">
+  <meta name="twitter:description" content="${escapeHtml(site.description[defaultLang])}">
   <meta name="twitter:image" content="${escapeHtml(ogImage)}">
   <meta name="twitter:image:alt" content="${escapeHtml(site.brand)} interactive portfolio">`);
   homeHtml = replaceMarker(homeHtml, 'SCHEMA',
@@ -699,6 +732,7 @@ bindTranslations([
   for (const [relPath, isAbout] of [['project/index.html', false], ['project/about/index.html', true]]) {
     const filePath = resolve(distDir, relPath);
     let html = await readFile(filePath, 'utf8');
+    html = html.replace(/<html lang="[^"]*">/, `<html lang="${htmlLang}">`);
     html = replaceMarker(html, 'PROJECT-HEAD', buildProjectHead(config, { isAbout }));
     html = replaceMarker(html, 'PROJECT-NAV', projectNav);
     html = replaceMarker(html, 'PROJECT-SHELL', projectShell);

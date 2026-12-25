@@ -1,0 +1,5 @@
+/* Additive primary Live Demo CTA emphasis; leaves dist/project/project.css untouched. */
+.work-resources a[data-primary="true"] {
+  color: var(--vi-focus);
+  font-weight: 500;
+}

@@ -7,23 +7,28 @@ const WEBP_STRIP = new Set(['EXIF', 'XMP ', 'ICCP']);
 const ALLOWED_MEDIA_EXTS = new Set(['.webp', '.png', '.svg', '.jpg', '.jpeg']);
 
 export function stripPngMetadata(buffer) {
-  if (buffer.length < 8 || !buffer.subarray(0, 8).equals(PNG_SIG)) return buffer;
+  if (buffer.length < 8 || !buffer.subarray(0, 8).equals(PNG_SIG)) {
+    throw Error('Malformed PNG header');
+  }
   const parts = [PNG_SIG];
   let offset = 8;
+  let sawIend = false;
   while (offset + 12 <= buffer.length) {
     const length = buffer.readUInt32BE(offset);
     const type = buffer.toString('ascii', offset + 4, offset + 8);
     const end = offset + 12 + length;
-    if (end > buffer.length) return buffer;
+    if (end > buffer.length) throw Error('Malformed or truncated PNG chunk');
+    if (type === 'IEND') sawIend = true;
     if (!PNG_STRIP.has(type)) parts.push(buffer.subarray(offset, end));
     offset = end;
   }
+  if (offset !== buffer.length || !sawIend) throw Error('Malformed or truncated PNG');
   return Buffer.concat(parts);
 }
 
 export function stripWebpMetadata(buffer) {
   if (buffer.length < 12 || buffer.toString('ascii', 0, 4) !== 'RIFF' || buffer.toString('ascii', 8, 12) !== 'WEBP') {
-    return buffer;
+    throw Error('Malformed WebP header');
   }
   const chunks = [];
   let offset = 12;
@@ -32,7 +37,7 @@ export function stripWebpMetadata(buffer) {
     const size = buffer.readUInt32LE(offset + 4);
     const padded = size + (size % 2);
     const end = offset + 8 + padded;
-    if (end > buffer.length) return buffer;
+    if (end > buffer.length) throw Error('Malformed or truncated WebP chunk');
     if (!WEBP_STRIP.has(type)) {
       const chunk = Buffer.from(buffer.subarray(offset, end));
       if (type === 'VP8X' && size >= 4) {
@@ -43,6 +48,7 @@ export function stripWebpMetadata(buffer) {
     }
     offset = end;
   }
+  if (offset !== buffer.length || chunks.length === 0) throw Error('Malformed or truncated WebP');
   const body = Buffer.concat([Buffer.from('WEBP', 'ascii'), ...chunks]);
   const header = Buffer.alloc(8);
   header.write('RIFF', 0, 'ascii');

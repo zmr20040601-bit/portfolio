@@ -330,7 +330,7 @@ phone.addEventListener('change', async () => {
   scene?.refresh();
 });
 function renderIndex() {
-  $('#project-list').innerHTML = groups.map(group => `<div class="project-group" role="group" aria-label="${text(group.label, group.labelZh)}" data-group="${group.id}">${projects.flatMap((p, index) => p.group === group.id ? [`<button class="project-choice" type="button" data-select="${index}" data-project="${escape(p.id)}"><span>${pad(index)}</span><span>${escape(p.title)}</span></button>`] : []).join('')}</div>`).join('');
+  $('#project-list').innerHTML = groups.map(group => `<div class="project-group" role="group" aria-label="${escape(text(group.label, group.labelZh))}" data-group="${escape(group.id)}">${projects.flatMap((p, index) => p.group === group.id ? [`<button class="project-choice" type="button" data-select="${index}" data-project="${escape(p.id)}"><span>${pad(index)}</span><span>${escape(p.title)}</span></button>`] : []).join('')}</div>`).join('');
 }
 document.addEventListener('click', event => {
   if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;

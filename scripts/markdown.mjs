@@ -9,7 +9,7 @@ const safeLinkUrl = raw => {
 
 const safeMediaUrl = raw => {
   const url = raw.trim();
-  if (!/^\/media\/[A-Za-z0-9._/-]+$/.test(url) || url.includes('..')) return '';
+  if (!/^\/media\/[A-Za-z0-9._-]+\.(?:webp|png|svg|jpe?g)$/i.test(url) || url.includes('..')) return '';
   return url;
 };
 
@@ -40,26 +40,28 @@ export function parseFrontmatter(source) {
 }
 
 function renderInline(raw) {
-  const codeSlots = [];
-  const withCodePlaceholders = String(raw).replace(/`([^`\n]+)`/g, (_, code) => {
-    const id = codeSlots.push(`<code>${escapeHtml(code)}</code>`) - 1;
-    return `\u0000CODE${id}\u0000`;
-  });
-  let out = escapeHtml(withCodePlaceholders);
-  // Images first so ![alt](src) is not caught by link regex.
-  out = out.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_, alt, url) => {
+  const slots = [];
+  const stash = html => {
+    const id = slots.push(html) - 1;
+    return `\u0000SLOT${id}\u0000`;
+  };
+  let text = String(raw);
+  text = text.replace(/`([^`\n]+)`/g, (_, code) => stash(`<code>${escapeHtml(code)}</code>`));
+  // Validate raw URLs before HTML-escaping so query '&' is escaped once and quotes cannot bypass validation.
+  text = text.replace(/!\[([^\]]*)\]\(([^)\n]+)\)/g, (_, alt, url) => {
     const safe = safeMediaUrl(url);
-    return safe ? `<img src="${escapeHtml(safe)}" alt="${alt}" loading="lazy" decoding="async">` : alt;
+    return safe ? stash(`<img src="${escapeHtml(safe)}" alt="${escapeHtml(alt)}" loading="lazy" decoding="async">`) : alt;
   });
-  out = out.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, url) => {
+  text = text.replace(/\[([^\]]+)\]\(([^)\n]+)\)/g, (_, label, url) => {
     const safe = safeLinkUrl(url);
     if (!safe) return label;
     const extra = safe.startsWith('https://') ? ' target="_blank" rel="noopener noreferrer"' : '';
-    return `<a href="${escapeHtml(safe)}"${extra}>${label}</a>`;
+    return stash(`<a href="${escapeHtml(safe)}"${extra}>${escapeHtml(label)}</a>`);
   });
+  let out = escapeHtml(text);
   out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   out = out.replace(/\*([^*]+)\*/g, '<em>$1</em>');
-  return out.replace(/\u0000CODE(\d+)\u0000/g, (_, idx) => codeSlots[Number(idx)]);
+  return out.replace(/\u0000SLOT(\d+)\u0000/g, (_, idx) => slots[Number(idx)]);
 }
 
 export function renderMarkdown(markdown) {

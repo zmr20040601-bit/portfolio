@@ -23,6 +23,27 @@ test('validateConfig rejects unsafe demo/repo URLs, wrong featured count, and un
   const badGroup = structuredClone(valid);
   badGroup.projects[0].group = 'nonexistent';
   assert.throws(() => validateConfig(badGroup), /Unknown group/);
+
+  const missingEdu = structuredClone(valid);
+  delete missingEdu.profile.education;
+  assert.throws(() => validateConfig(missingEdu), /profile\.education/);
+});
+
+test('profile copy uses safe text attribute for plain strings and links primary CTA stylesheet', async () => {
+  await syncSite();
+  const profileCopy = await readFile(resolve('dist/profile/copy.js'), 'utf8');
+  const entries = JSON.parse(profileCopy.match(/bindTranslations\((\[[\s\S]*?\])\);/)[1]);
+  const roleEntry = entries.find(e => e.selector === '.profile-role');
+  assert.equal(roleEntry.attribute, 'text');
+  const connectEntry = entries.find(e => e.selector === '.profile-links [data-connect-index="0"] a');
+  assert.equal(connectEntry.attribute, 'text');
+
+  const homeHtml = await readFile(resolve('dist/index.html'), 'utf8');
+  assert(homeHtml.includes('<html lang="zh-CN">'));
+  const projectHtml = await readFile(resolve('dist/project/index.html'), 'utf8');
+  assert(projectHtml.includes('/assets/project-cta.css'));
+  const ctaCss = await readFile(resolve('dist/assets/project-cta.css'), 'utf8');
+  assert(ctaCss.includes('data-primary="true"'));
 });
 
 test('syncSite generates dist catalogs and HTML shells idempotently without orocoa UI branding', async () => {

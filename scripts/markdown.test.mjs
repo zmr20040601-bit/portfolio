@@ -44,15 +44,24 @@ test('renderMarkdown enforces strict link and local-only image URL rules', () =>
   const md = [
     '[bad-js](javascript:alert(1))',
     '[bad-http](http://insecure.example/x)',
+    '[bad-quote](https://example.com/"onclick=alert(1))',
+    '[query](https://example.com/app?a=1&b=2)',
     '[ok-rel](/project/)',
     '![bad-ext](https://evil.example/a.png)',
+    '![bad-double](/media//a.png)',
+    '![bad-pdf](/media/resume.pdf)',
     '![ok-local](/media/project-01.webp)',
   ].join('\n\n');
   const html = renderMarkdown(md);
   assert(!html.includes('javascript:'));
   assert(!html.includes('http://insecure.example'));
+  assert(!html.includes('onclick='));
+  assert(html.includes('href="https://example.com/app?a=1&amp;b=2"'));
+  assert(!html.includes('&amp;amp;'));
   assert(html.includes('<a href="/project/">ok-rel</a>'));
   assert(!html.includes('https://evil.example/a.png'));
+  assert(!html.includes('/media//a.png'));
+  assert(!html.includes('/media/resume.pdf'));
   assert(html.includes('<img src="/media/project-01.webp" alt="ok-local" loading="lazy" decoding="async">'));
 });
 

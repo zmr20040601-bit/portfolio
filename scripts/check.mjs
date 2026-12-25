@@ -43,7 +43,7 @@ for (const path of files) {
       offset += size + 12;
     }
   }
-  if (['.html', '.js', '.mjs', '.css', '.json', '.svg', '.md', '.txt', '.py', '.yml'].includes(ext)) {
+  if (['.html', '.js', '.mjs', '.css', '.json', '.svg', '.md', '.txt', '.py', '.yml', '.xml'].includes(ext)) {
     const source = data.toString();
     if (/\/Users\/|[A-Z]:\\Users\\|-----BEGIN [A-Z ]*PRIVATE KEY-----|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{30,}|AKIA[0-9A-Z]{16}|sk-[A-Za-z0-9]{30,}/.test(source)) {
       throw Error('Potential private data: ' + name);
@@ -76,14 +76,21 @@ for (const [index, row] of rows.entries()) {
   if (Object.keys(row).sort().join(',') !== keys || row.id !== projectIds[index]) throw Error('Unexpected catalog fields');
   if (!/^\/media\/[A-Za-z0-9._-]+\.(?:webp|png|svg|jpe?g)$/i.test(row.cover) || !groupIds.has(row.group)) throw Error('Invalid cover');
   await readFile(resolve(dist, '.' + row.cover));
+  const cfgProject = config.projects[index];
+  if (cfgProject.coverSmall) await readFile(resolve(dist, '.' + cfgProject.coverSmall));
+  for (const frame of cfgProject.gallery || []) await readFile(resolve(dist, '.' + frame.src));
 }
+
+const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+}[ch]));
 
 const home = await readFile(resolve(dist, 'index.html'), 'utf8');
 for (const id of ['fields', 'profile']) {
   if ([...home.matchAll(new RegExp('id="' + id + '"', 'g'))].length !== 1) throw Error('Duplicate chapter: ' + id);
 }
 const expectedCount = 'id="project-count">01 / ' + String(rows.length).padStart(2, '0') + '<';
-const expectedFirstTitle = 'id="project-name">' + config.projects[0].en.title + '<';
+const expectedFirstTitle = 'id="project-name">' + escapeHtml(config.projects[0].en.title) + '<';
 for (const shell of ['project/index.html', 'project/about/index.html']) {
   const source = await readFile(resolve(dist, shell), 'utf8');
   if (!source.includes(expectedCount) || !source.includes(expectedFirstTitle)) {

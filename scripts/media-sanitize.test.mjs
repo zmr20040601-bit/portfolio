@@ -76,3 +76,19 @@ test('syncMediaDirectory rejects .pdf files and sanitizes copied PNGs', async ()
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test('stripPngMetadata and stripWebpMetadata throw on truncated/malformed buffers', () => {
+  const sig = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+  const badLen = Buffer.alloc(12);
+  badLen.writeUInt32BE(999, 0);
+  badLen.write('tEXt', 4, 'ascii');
+  assert.throws(() => stripPngMetadata(Buffer.concat([sig, badLen])), /Malformed|truncated/i);
+
+  const badWebp = Buffer.alloc(20);
+  badWebp.write('RIFF', 0, 'ascii');
+  badWebp.writeUInt32LE(500, 4);
+  badWebp.write('WEBP', 8, 'ascii');
+  badWebp.write('EXIF', 12, 'ascii');
+  badWebp.writeUInt32LE(200, 16);
+  assert.throws(() => stripWebpMetadata(badWebp), /Malformed|truncated/i);
+});
