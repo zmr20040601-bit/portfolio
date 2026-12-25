@@ -25,7 +25,7 @@ const allowed = new Set(['.html', '.css', '.js', '.mjs', '.json', '.svg', '.png'
 
 for (const path of files) {
   const name = relative(root, path);
-  if (['.gitignore', 'LICENSE'].includes(name)) continue;
+  if (['.gitignore', 'LICENSE', '.DS_Store', '.env'].includes(name) || /^\.env\./.test(name)) continue;
   const ext = extname(path).toLowerCase();
   if (!allowed.has(ext)) throw Error('Unexpected file type: ' + name);
   const data = await readFile(path);

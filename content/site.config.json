@@ -1,7 +1,7 @@
 {
   "site": {
     "brand": "Ray",
-    "origin": "https://ray-portfolio.example.com/",
+    "origin": "https://portfolio.ray.ong/",
     "defaultLanguage": "zh",
     "title": {
       "zh": "Ray — AI Agent 与后端开发作品集",
