@@ -1,4 +1,4 @@
-import { readdir, readFile, mkdir, writeFile, lstat } from 'node:fs/promises';
+import { readdir, readFile, mkdir, writeFile, lstat, rm } from 'node:fs/promises';
 import { resolve, relative, dirname, extname } from 'node:path';
 import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
@@ -90,19 +90,21 @@ async function sources() {
   return files.sort((a, b) => a.path.localeCompare(b.path));
 }
 
-export async function prepareDemo({ base = '/webdemo/', siteOrigin, sync = true } = {}) {
+export async function prepareDemo({ base = '/webdemo/', siteOrigin, sync = true, outDir } = {}) {
   validateBase(base);
   if (sync) await syncSite({ rootDir: projectRoot });
   const siteConfig = JSON.parse(await readFile(resolve(projectRoot, 'content/site.config.json'), 'utf8'));
   const configuredOrigin = siteConfig.site.origin;
-  const origin = validateSiteOrigin(siteOrigin || process.env.SITE_URL || configuredOrigin);
+  const vercelOrigin = process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}/` : '';
+  const origin = validateSiteOrigin(siteOrigin || process.env.SITE_URL || vercelOrigin || configuredOrigin);
   const source = await sources();
   const inputHash = hash(Buffer.concat([
     Buffer.from(base + origin + JSON.stringify(securityHeaders) + await readFile(import.meta.filename, 'utf8')),
     ...source.flatMap(file => [Buffer.from(file.path), file.bytes]),
   ]));
   const releaseRoot = resolve(projectRoot, 'output/releases', inputHash.slice(0, 16));
-  const siteRoot = resolve(releaseRoot, 'site');
+  const siteRoot = outDir ? resolve(projectRoot, outDir) : resolve(releaseRoot, 'site');
+  if (outDir) await rm(siteRoot, { recursive: true, force: true });
   const records = [], bytesByPath = new Map();
 
   for (const file of source) {
@@ -132,8 +134,10 @@ export async function prepareDemo({ base = '/webdemo/', siteOrigin, sync = true 
     headers: [{ source: base + '*', headers }],
     redirects: base === '/' ? [] : [{ source: base.slice(0, -1), destination: base, statusCode: 308 }],
   };
-  await mkdir(siteRoot, { recursive: true });
-  await writeFile(resolve(siteRoot, 'edgeone.json'), JSON.stringify(config, null, 2) + '\n');
+  if (!outDir) {
+    await mkdir(siteRoot, { recursive: true });
+    await writeFile(resolve(siteRoot, 'edgeone.json'), JSON.stringify(config, null, 2) + '\n');
+  }
   const metadata = {
     schemaVersion: 1,
     base,
@@ -142,14 +146,18 @@ export async function prepareDemo({ base = '/webdemo/', siteOrigin, sync = true 
     files: records,
     totalBytes: records.reduce((sum, file) => sum + file.bytes, 0),
   };
-  await writeFile(resolve(releaseRoot, 'manifest.json'), JSON.stringify(metadata, null, 2) + '\n');
+  if (!outDir) {
+    await mkdir(releaseRoot, { recursive: true });
+    await writeFile(resolve(releaseRoot, 'manifest.json'), JSON.stringify(metadata, null, 2) + '\n');
+  }
   return { releaseRoot, siteRoot, metadata, bytesByPath };
 }
 
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
   const base = process.argv.find(arg => arg.startsWith('--base='))?.slice(7) || '/webdemo/';
   const siteOrigin = process.argv.find(arg => arg.startsWith('--site-url='))?.slice(11);
-  const result = await prepareDemo({ base, siteOrigin });
+  const outDir = process.argv.find(arg => arg.startsWith('--out='))?.slice(6);
+  const result = await prepareDemo({ base, siteOrigin, outDir });
   console.log('Prepared ' + result.metadata.files.length + ' static files at ' + result.siteRoot);
   console.log('Entry: ' + result.metadata.base + '; no upload or deployment performed.');
 }

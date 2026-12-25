@@ -11,7 +11,7 @@ const files = [];
 async function walk(dir) {
   for (const item of await readdir(dir, { withFileTypes: true })) {
     const path = resolve(dir, item.name);
-    if (item.isDirectory() && ['.git', '.superpowers', 'node_modules', 'output'].includes(item.name)) continue;
+    if (item.isDirectory() && ['.git', '.superpowers', '.vercel', 'node_modules', 'output'].includes(item.name)) continue;
     if ((await lstat(path)).isSymbolicLink()) throw Error('Symlinks are not allowed');
     if (item.isDirectory()) {
       await walk(path);
