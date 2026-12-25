@@ -9,32 +9,39 @@ const englishCopy = [...fields.querySelectorAll('.field')].map(field => ({
   title: field.querySelector('.field-title').textContent,
   lines: [...field.querySelectorAll('.field-copy-line')].map(line => line.textContent),
 }));
+/* SYNC:FIELDS-COPY-START */
 const chineseCopy = [
   {
-    "title": "TuneShape",
+    "title": "AI Agent 项目 01",
     "lines": [
-      "体验、调节并导出 UI 动效。"
+      "首个核心 AI Agent 项目槽位，",
+      "支持在线体验与源码直达。"
     ]
   },
   {
-    "title": "?",
+    "title": "高并发后端服务 02",
     "lines": [
-      "查看项目演示与页面交互。"
+      "高并发网关与异步任务系统，",
+      "面向稳定性与吞吐优化。"
     ]
   },
   {
-    "title": "倒带",
+    "title": "检索增强知识库 03",
     "lines": [
-      "查看与管理 Git 版本。"
+      "混合检索与溯源问答引擎，",
+      "提升复杂文档召回精度。"
     ]
   },
   {
-    "title": "Mac设置推荐",
+    "title": "分布式任务调度 04",
     "lines": [
-      "中英双语 Mac 设置指南。"
+      "支持重试、超时与故障恢复的",
+      "轻量级任务编排系统。"
     ]
   }
 ];
+const promptCopy = {"en":["Build systems","that think & scale."],"zh":["用工程，","把想法做成系统。"]};
+/* SYNC:FIELDS-COPY-END */
 
 // Reuse the original title's staggered glyphs for every text element while
 // preserving authored copy lines and natural word wraps.
@@ -124,7 +131,7 @@ onLanguageChange(language => {
   resetFieldPreviews();
   fields.lang = language === 'zh' ? 'zh-CN' : 'en';
   const prompt = fields.querySelector('#fields-title');
-  const promptLines = language === 'zh' ? ['形式，', '从问题中生长。'] : ['Form follows', 'the question.'];
+  const promptLines = language === 'zh' ? promptCopy.zh : promptCopy.en;
   prompt.setAttribute('aria-label', promptLines.join(language === 'zh' ? '' : ' '));
   prompt.replaceChildren(...promptLines.map(copy => {
     const line = document.createElement('span');

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://webdemo.kai-nex.com/sitemap.xml
+Sitemap: https://ray-portfolio.example.com/sitemap.xml

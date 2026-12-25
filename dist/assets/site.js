@@ -6,9 +6,8 @@ export function routePath(value = location) {
  if (url.origin !== location.origin || !url.pathname.startsWith(basePath)) return null;
  return url.pathname.slice(basePath.length);
 }
-// Display order is independent of media names and legacy numeric links.
-export const projectIds = Object.freeze(["tuneshape", "aievent-web", "reprise", "mac-setup", "ariadne", "aix-origin", "design-01", "design-02", "design-03", "design-04", "design-05", "design-06", "design-07", "design-08", "design-09", "story-catchers", "homegrow-plastic", "photography", "mupahkc"]);
-const legacyProjectIds = ["ariadne", "reprise", "aievent-web", "aix-origin", "mac-setup", "design-01", "design-02", "design-03", "design-04", "design-05", "design-06", "design-07", "design-08", "design-09", "story-catchers", "homegrow-plastic", "photography", "mupahkc"];
-const aliases = Object.fromEntries(legacyProjectIds.map((id,index)=>['project-'+String(index+1).padStart(2,'0'),id]));
-export const normalizeProjectId = id => typeof id !== 'string' ? null : projectIds.includes(id) ? id : Object.hasOwn(aliases,id) ? aliases[id] : null;
+export const projectIds = Object.freeze(["agent-workspace","backend-gateway","rag-knowledge-engine","distributed-scheduler","multi-agent-planner","agent-eval-harness","mcp-tool-hub","agent-memory-store","backend-cache-layer","backend-auth-service","backend-event-bus","backend-kv-engine","backend-observability","backend-rate-limiter","lab-cli-toolkit","lab-prompt-workbench","lab-benchmark-suite","lab-sandbox-runner","lab-portfolio-site"]);
+export const defaultProjectId = "agent-workspace";
+const aliases = Object.fromEntries(projectIds.map((id, index) => ['project-' + String(index + 1).padStart(2, '0'), id]));
+export const normalizeProjectId = id => typeof id !== 'string' ? null : projectIds.includes(id) ? id : Object.hasOwn(aliases, id) ? aliases[id] : null;
 export const isProjectId = id => normalizeProjectId(id) !== null;

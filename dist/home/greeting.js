@@ -5,9 +5,11 @@ const greeting = document.querySelector('#greeting');
 const heading = document.querySelector('#heading');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const buttons = { en: document.querySelector('#lang-en'), zh: document.querySelector('#lang-zh') };
-const words = { en: ['Hello,', "I'm orocoa"], zh: ['你好，', '我是 orocoa'] };
+/* SYNC:GREETING-START */
+const words = {"en":["Hello,","I'm Ray"],"zh":["你好，","我是 Ray"]};
 const explore = document.querySelector('#explore-label');
-const exploreWords = { en: 'SCROLL TO EXPLORE', zh: '滚动向下探索' };
+const exploreWords = {"en":"SCROLL TO EXPLORE","zh":"滚动向下探索"};
+/* SYNC:GREETING-END */
 const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!<>-_/[{}]=+*^?#|';
 const cjkAlphabet = '天地人山水日月木火风云光影空间';
 const CHANGE_INTERVAL = 95;

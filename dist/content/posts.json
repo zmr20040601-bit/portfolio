@@ -1,0 +1,28 @@
+[
+  {
+    "slug": "agent-workflow-architecture",
+    "date": "2026-12-25",
+    "title": "从零设计一个可控的 AI Agent 工作流",
+    "titleEn": "Designing a Controllable AI Agent Workflow",
+    "summary": "记录我在构建工具调用、状态编排与失败兜底时的几个核心工程取舍。",
+    "summaryEn": "Engineering trade-offs around tool calling, state orchestration, and failure recovery.",
+    "tags": [
+      "AI Agent",
+      "工程实践"
+    ],
+    "readingMinutes": 2
+  },
+  {
+    "slug": "backend-reliability-thoughts",
+    "date": "2026-12-20",
+    "title": "后端开发里的三个“看起来小、线上很致命”的边界",
+    "titleEn": "Three Small Backend Edge Cases That Matter in Production",
+    "summary": "关于接口幂等、超时传递与并发竞态的一些后端工程随笔。",
+    "summaryEn": "Practical backend engineering notes on idempotency, timeout propagation, and race conditions.",
+    "tags": [
+      "后端",
+      "系统设计"
+    ],
+    "readingMinutes": 2
+  }
+]

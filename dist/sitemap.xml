@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://webdemo.kai-nex.com/</loc></url>
-  <url><loc>https://webdemo.kai-nex.com/project/</loc></url>
+  <url><loc>https://ray-portfolio.example.com/</loc></url>
+  <url><loc>https://ray-portfolio.example.com/project/</loc></url>
+  <url><loc>https://ray-portfolio.example.com/writing/</loc></url>
+  <url><loc>https://ray-portfolio.example.com/writing/posts/agent-workflow-architecture/</loc></url>
+  <url><loc>https://ray-portfolio.example.com/writing/posts/backend-reliability-thoughts/</loc></url>
 </urlset>

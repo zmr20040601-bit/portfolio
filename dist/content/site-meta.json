@@ -1,0 +1,31 @@
+{
+  "brand": "Ray",
+  "origin": "https://ray-portfolio.example.com/",
+  "defaultLanguage": "zh",
+  "title": {
+    "zh": "Ray — AI Agent 与后端开发作品集",
+    "en": "Ray — AI Agent & Backend Engineering Portfolio"
+  },
+  "description": {
+    "zh": "Ray 的个人网站与校招作品集：聚焦 AI Agent 应用、后端系统架构、可在线体验的工程项目与技术写作。",
+    "en": "Ray's personal portfolio and engineering notes: AI Agent applications, backend systems, live interactive demos, and technical writing."
+  },
+  "groups": [
+    {
+      "id": "agent",
+      "label": "AI Agent",
+      "labelZh": "AI Agent"
+    },
+    {
+      "id": "backend",
+      "label": "Backend & Systems",
+      "labelZh": "后端与系统"
+    },
+    {
+      "id": "labs",
+      "label": "Tools & Labs",
+      "labelZh": "工程实验"
+    }
+  ],
+  "defaultProjectId": "agent-workspace"
+}

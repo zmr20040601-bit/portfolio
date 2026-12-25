@@ -1,7 +1,7 @@
 import { bindTranslations } from './language.js';
 
 bindTranslations([
-  { selector: 'meta[name="description"]', attribute: 'content', en: 'Selected projects across code, products, materials, moving image and research.', zh: '汇集代码、产品、材料、动态影像与研究实践的精选作品。' },
+  { selector: 'meta[name="description"]', attribute: 'content', en: "Ray's personal portfolio and engineering notes: AI Agent applications, backend systems, live interactive demos, and technical writing.", zh: "Ray 的个人网站与校招作品集：聚焦 AI Agent 应用、后端系统架构、可在线体验的工程项目与技术写作。" },
   { selector: '.project-skip', en: 'Skip to project index', zh: '跳到项目索引' },
   { selector: '.project-navigation', attribute: 'aria-label', en: 'Project navigation', zh: '项目导航' },
   { selector: '.project-tab-about span', en: 'About', zh: '关于' },

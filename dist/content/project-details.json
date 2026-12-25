@@ -1,0 +1,858 @@
+{
+  "agent-workspace": {
+    "zh": {
+      "summary": "多工具协同与可控状态编排的 AI Agent 应用（待替换为你的真实项目）。",
+      "description": [
+        "这是为你准备的 01 号核心展示位，直接把你的第一个 AI Agent 项目名称、核心亮点与线上体验地址填进 content/site.config.json 即可上线。",
+        "建议在介绍里写清业务背景、Agent 编排架构（如工具调用、记忆管理、容错重试）以及可量化的工程效果，方便面试官 30 秒内抓住亮点。",
+        "下方按钮已内置「在线体验 ↗」主入口与「GitHub 源码 ↗」，面试官点击即可直接试用你的线上项目。"
+      ],
+      "facts": [
+        [
+          "方向",
+          "AI Agent / 多工具编排"
+        ],
+        [
+          "技术栈",
+          "Python · TypeScript · LLM · Tool Use"
+        ],
+        [
+          "核心亮点",
+          "可控工作流 · 流式响应 · 失败重试"
+        ],
+        [
+          "状态",
+          "已就绪 · 点击下方在线体验"
+        ]
+      ]
+    },
+    "en": {
+      "summary": "Controllable AI Agent application with tool orchestration (replace with your flagship project).",
+      "description": [
+        "This is your flagship slot #01. Update content/site.config.json with your real AI Agent project title, architecture notes, screenshots, and live URL.",
+        "Highlight the problem statement, orchestration design (tool calling, state management, retries), and measurable engineering results so interviewers grasp the depth quickly.",
+        "The resource row below highlights the Live Demo CTA first alongside your GitHub repository link."
+      ],
+      "facts": [
+        [
+          "Focus",
+          "AI Agent / Tool Orchestration"
+        ],
+        [
+          "Stack",
+          "Python · TypeScript · LLM · Tool Use"
+        ],
+        [
+          "Highlights",
+          "Deterministic workflow · Streaming · Retries"
+        ],
+        [
+          "Status",
+          "Ready · Live Demo Linked"
+        ]
+      ]
+    },
+    "links": {
+      "demo": {
+        "url": "https://example.com/agent-demo",
+        "labelZh": "在线体验项目",
+        "labelEn": "Try Live Demo"
+      },
+      "repo": {
+        "url": "https://github.com/your-handle/agent-project-01",
+        "labelZh": "GitHub 源码",
+        "labelEn": "GitHub Repository"
+      }
+    },
+    "gallery": []
+  },
+  "backend-gateway": {
+    "zh": {
+      "summary": "后端核心项目预留位：展示高并发接口、缓存一致性与可观测性设计。",
+      "description": [
+        "这是为你的核心后端项目准备的 02 号精选槽位，适合放高并发服务、分布式任务调度、RPC/网关或存储引擎类作品。",
+        "建议重点写清楚 QPS/延迟优化手段、并发一致性与幂等保障，以及线上监控/压测数据。",
+        "开发完成后只需替换 content/site.config.json 中的介绍、封面图和线上体验地址。"
+      ],
+      "facts": [
+        [
+          "方向",
+          "后端服务 / 高并发架构"
+        ],
+        [
+          "技术栈",
+          "Go / Java · Redis · PostgreSQL · MQ"
+        ],
+        [
+          "核心亮点",
+          "限流熔断 · 幂等事务 · 链路追踪"
+        ],
+        [
+          "状态",
+          "开发中 · 预设占位"
+        ]
+      ]
+    },
+    "en": {
+      "summary": "Preset slot for a core backend system highlighting throughput, consistency, and observability.",
+      "description": [
+        "Featured slot #02 for your core backend engineering project — ideal for high-concurrency APIs, task queues, gateways, or storage systems.",
+        "Detail latency/QPS improvements, transactional idempotency, caching strategy, and benchmark numbers.",
+        "Replace copy, screenshots, and the live URL in content/site.config.json once deployed."
+      ],
+      "facts": [
+        [
+          "Focus",
+          "Backend / High Concurrency"
+        ],
+        [
+          "Stack",
+          "Go / Java · Redis · PostgreSQL · MQ"
+        ],
+        [
+          "Highlights",
+          "Rate limiting · Idempotency · Tracing"
+        ],
+        [
+          "Status",
+          "In Progress · Preset Slot"
+        ]
+      ]
+    },
+    "links": {
+      "demo": {
+        "url": "https://example.com/backend-demo",
+        "labelZh": "在线体验服务",
+        "labelEn": "Open Live Service"
+      },
+      "repo": {
+        "url": "https://github.com/your-handle/backend-service-02",
+        "labelZh": "GitHub 源码",
+        "labelEn": "GitHub Repository"
+      }
+    },
+    "gallery": []
+  },
+  "rag-knowledge-engine": {
+    "zh": {
+      "summary": "AI Agent / RAG 项目预留位：混合检索、重排评测与引用溯源。",
+      "description": [
+        "03 号精选槽位，适合展示结合向量检索、BM25 混合召回、重排与来源溯源的 RAG 或知识助手项目。",
+        "可重点记录切分策略、召回评测集指标以及检索延迟优化过程。"
+      ],
+      "facts": [
+        [
+          "方向",
+          "RAG / 混合检索与评测"
+        ],
+        [
+          "技术栈",
+          "Python · Vector DB · FastAPI"
+        ],
+        [
+          "核心亮点",
+          "混合召回 · 引用溯源 · 评测闭环"
+        ],
+        [
+          "状态",
+          "开发中 · 预设占位"
+        ]
+      ]
+    },
+    "en": {
+      "summary": "Preset slot for a RAG or knowledge-assistant project with hybrid retrieval and evaluation.",
+      "description": [
+        "Featured slot #03 tailored for a RAG or grounded QA engine combining vector search, BM25, reranking, and citation tracing.",
+        "Document chunking strategies, recall evaluation metrics, and latency improvements when ready."
+      ],
+      "facts": [
+        [
+          "Focus",
+          "RAG / Hybrid Retrieval"
+        ],
+        [
+          "Stack",
+          "Python · Vector DB · FastAPI"
+        ],
+        [
+          "Highlights",
+          "Hybrid search · Citations · Evals"
+        ],
+        [
+          "Status",
+          "In Progress · Preset Slot"
+        ]
+      ]
+    },
+    "links": {
+      "demo": {
+        "url": "https://example.com/rag-demo",
+        "labelZh": "在线体验项目",
+        "labelEn": "Try Live Demo"
+      },
+      "repo": {
+        "url": "https://github.com/your-handle/rag-engine",
+        "labelZh": "GitHub 源码",
+        "labelEn": "GitHub Repository"
+      }
+    },
+    "gallery": []
+  },
+  "distributed-scheduler": {
+    "zh": {
+      "summary": "后端工程预留位：任务状态机、分布式锁与可视化监控面板。",
+      "description": [
+        "04 号精选槽位，适合放分布式任务调度、异步工作流引擎或微服务基础设施项目。",
+        "上线后可直接把在线监控面板或 Demo 地址填入 links.demo，方便面试官实时查看运行状态。"
+      ],
+      "facts": [
+        [
+          "方向",
+          "分布式调度 / 状态机"
+        ],
+        [
+          "技术栈",
+          "Go · PostgreSQL · Redis · Docker"
+        ],
+        [
+          "核心亮点",
+          "故障摘除 · 幂等重试 · 实时面板"
+        ],
+        [
+          "状态",
+          "开发中 · 预设占位"
+        ]
+      ]
+    },
+    "en": {
+      "summary": "Preset slot for a distributed task scheduler with state machines and live observability.",
+      "description": [
+        "Featured slot #04 for a distributed scheduler, workflow runner, or backend infrastructure project.",
+        "Link your live dashboard URL in links.demo once deployed so interviewers can inspect it directly."
+      ],
+      "facts": [
+        [
+          "Focus",
+          "Distributed Scheduling"
+        ],
+        [
+          "Stack",
+          "Go · PostgreSQL · Redis · Docker"
+        ],
+        [
+          "Highlights",
+          "Failover · Idempotent retries · Metrics"
+        ],
+        [
+          "Status",
+          "In Progress · Preset Slot"
+        ]
+      ]
+    },
+    "links": {
+      "demo": {
+        "url": "https://example.com/scheduler-demo",
+        "labelZh": "查看在线面板",
+        "labelEn": "Open Live Dashboard"
+      },
+      "repo": {
+        "url": "https://github.com/your-handle/task-scheduler",
+        "labelZh": "GitHub 源码",
+        "labelEn": "GitHub Repository"
+      }
+    },
+    "gallery": []
+  },
+  "multi-agent-planner": {
+    "zh": {
+      "summary": "AI Agent 预留展示位：用于后续补充多智能体任务分解与执行项目。",
+      "description": [
+        "这是环形轮播中的 AI Agent 预留槽位，用来保持作品画廊完整的视觉节奏。",
+        "完成新项目后，只需在 content/site.config.json 中替换标题、文案、封面与在线链接即可。"
+      ],
+      "facts": [
+        [
+          "分类",
+          "AI Agent"
+        ],
+        [
+          "状态",
+          "规划中 · 预留位"
+        ]
+      ]
+    },
+    "en": {
+      "summary": "Preset slot reserved for upcoming multi-agent planning and verification work.",
+      "description": [
+        "Preset slot in the project ring preserving full gallery rhythm while upcoming work is in development.",
+        "Replace metadata, cover media, and live links in content/site.config.json whenever ready."
+      ],
+      "facts": [
+        [
+          "Track",
+          "AI Agent"
+        ],
+        [
+          "Status",
+          "Planned · Preset Slot"
+        ]
+      ]
+    },
+    "links": {},
+    "gallery": []
+  },
+  "agent-eval-harness": {
+    "zh": {
+      "summary": "AI Agent 评测工具预留位：轨迹回放、成本统计与准确率对比。",
+      "description": [
+        "预留给 AI Agent 自动化评测与观测平台项目，展示工程化质量保障能力。",
+        "可在 content/site.config.json 中一键替换为真实项目并附上在线访问地址。"
+      ],
+      "facts": [
+        [
+          "分类",
+          "AI Agent / Eval"
+        ],
+        [
+          "状态",
+          "规划中 · 预留位"
+        ]
+      ]
+    },
+    "en": {
+      "summary": "Preset slot for an AI Agent evaluation harness tracking accuracy, latency, and token cost.",
+      "description": [
+        "Reserved for an automated evaluation and trace-replay tool demonstrating engineering rigor.",
+        "Replace this entry in content/site.config.json with your finished project."
+      ],
+      "facts": [
+        [
+          "Track",
+          "AI Agent / Eval"
+        ],
+        [
+          "Status",
+          "Planned · Preset Slot"
+        ]
+      ]
+    },
+    "links": {},
+    "gallery": []
+  },
+  "mcp-tool-hub": {
+    "zh": {
+      "summary": "预留展示位：面向 Agent 的标准化工具协议与安全沙箱网关。",
+      "description": [
+        "预留给 MCP Server / Agent 工具调用网关类项目，突出权限控制、超时隔离与审计日志。",
+        "随时可在 content/site.config.json 中替换为真实项目。"
+      ],
+      "facts": [
+        [
+          "分类",
+          "AI Agent / MCP"
+        ],
+        [
+          "状态",
+          "预留槽位"
+        ]
+      ]
+    },
+    "en": {
+      "summary": "Preset slot for an MCP server hub with scoped permissions and audit logging.",
+      "description": [
+        "Reserved for an MCP tool gateway project highlighting sandboxing, timeouts, and observability.",
+        "Replace in content/site.config.json whenever ready."
+      ],
+      "facts": [
+        [
+          "Track",
+          "AI Agent / MCP"
+        ],
+        [
+          "Status",
+          "Preset Slot"
+        ]
+      ]
+    },
+    "links": {},
+    "gallery": []
+  },
+  "agent-memory-store": {
+    "zh": {
+      "summary": "预留展示位：面向长会话 Agent 的分层记忆管理与衰减策略。",
+      "description": [
+        "预留给 Agent 长期记忆与上下文压缩引擎项目。",
+        "可在 content/site.config.json 中自由替换内容与封面。"
+      ],
+      "facts": [
+        [
+          "分类",
+          "AI Agent / Memory"
+        ],
+        [
+          "状态",
+          "预留槽位"
+        ]
+      ]
+    },
+    "en": {
+      "summary": "Preset slot for hierarchical long-term memory and context management.",
+      "description": [
+        "Reserved for a long-term Agent memory and context compression project.",
+        "Update directly in content/site.config.json."
+      ],
+      "facts": [
+        [
+          "Track",
+          "AI Agent / Memory"
+        ],
+        [
+          "Status",
+          "Preset Slot"
+        ]
+      ]
+    },
+    "links": {},
+    "gallery": []
+  },
+  "backend-cache-layer": {
+    "zh": {
+      "summary": "后端预留展示位：热点发现、SingleFlight 合并回源与一致性刷新。",
+      "description": [
+        "预留给高并发缓存架构组件项目，适合展示热点保护、布隆过滤与回源合并设计。",
+        "完成后替换 content/site.config.json 对应条目即可。"
+      ],
+      "facts": [
+        [
+          "分类",
+          "后端 / 缓存系统"
+        ],
+        [
+          "状态",
+          "预留槽位"
+        ]
+      ]
+    },
+    "en": {
+      "summary": "Preset slot for a multi-tier caching component with singleflight protection.",
+      "description": [
+        "Reserved for a backend caching component demonstrating hot-key protection and cache consistency.",
+        "Update in content/site.config.json when complete."
+      ],
+      "facts": [
+        [
+          "Track",
+          "Backend / Cache"
+        ],
+        [
+          "Status",
+          "Preset Slot"
+        ]
+      ]
+    },
+    "links": {},
+    "gallery": []
+  },
+  "backend-auth-service": {
+    "zh": {
+      "summary": "后端预留展示位：多租户身份认证、细粒度权限校验与审计。",
+      "description": [
+        "预留给身份认证与权限中心项目，体现安全边界设计与令牌管理能力。",
+        "可在 content/site.config.json 中替换为你的真实项目。"
+      ],
+      "facts": [
+        [
+          "分类",
+          "后端 / 安全认证"
+        ],
+        [
+          "状态",
+          "预留槽位"
+        ]
+      ]
+    },
+    "en": {
+      "summary": "Preset slot for a multi-tenant authentication and authorization service.",
+      "description": [
+        "Reserved for an auth and RBAC service covering token rotation and audit trails.",
+        "Update in content/site.config.json when ready."
+      ],
+      "facts": [
+        [
+          "Track",
+          "Backend / Auth"
+        ],
+        [
+          "Status",
+          "Preset Slot"
+        ]
+      ]
+    },
+    "links": {},
+    "gallery": []
+  },
+  "backend-event-bus": {
+    "zh": {
+      "summary": "后端预留展示位：保证业务写库与异步事件投递最终一致。",
+      "description": [
+        "预留给消息可靠投递与事件总线项目，展示事务 Outbox 与消费幂等机制。",
+        "可在 content/site.config.json 中替换。"
+      ],
+      "facts": [
+        [
+          "分类",
+          "后端 / 事件驱动"
+        ],
+        [
+          "状态",
+          "预留槽位"
+        ]
+      ]
+    },
+    "en": {
+      "summary": "Preset slot for an outbox-backed event delivery service with idempotent consumers.",
+      "description": [
+        "Reserved for a messaging reliability project demonstrating transactional outbox patterns.",
+        "Replace in content/site.config.json when ready."
+      ],
+      "facts": [
+        [
+          "Track",
+          "Backend / Messaging"
+        ],
+        [
+          "Status",
+          "Preset Slot"
+        ]
+      ]
+    },
+    "links": {},
+    "gallery": []
+  },
+  "backend-kv-engine": {
+    "zh": {
+      "summary": "底层系统预留位：从零实现键值存储引擎与崩溃恢复。",
+      "description": [
+        "预留给存储引擎、Raft 共识或数据库内核类硬核课程/自研项目。",
+        "校招面试中这类底层工程项目极能拉开技术深度差距。"
+      ],
+      "facts": [
+        [
+          "分类",
+          "后端 / 存储内核"
+        ],
+        [
+          "状态",
+          "预留槽位"
+        ]
+      ]
+    },
+    "en": {
+      "summary": "Preset slot for a from-scratch KV storage engine with crash recovery.",
+      "description": [
+        "Reserved for a systems-level storage engine or consensus implementation.",
+        "Replace in content/site.config.json when ready."
+      ],
+      "facts": [
+        [
+          "Track",
+          "Backend / Storage"
+        ],
+        [
+          "Status",
+          "Preset Slot"
+        ]
+      ]
+    },
+    "links": {},
+    "gallery": []
+  },
+  "backend-observability": {
+    "zh": {
+      "summary": "后端预留展示位：端到端延迟分析、日志关联与告警面板。",
+      "description": [
+        "预留给可观测性与性能排障平台项目，展示全链路诊断能力。",
+        "可在 content/site.config.json 中替换。"
+      ],
+      "facts": [
+        [
+          "分类",
+          "后端 / 可观测性"
+        ],
+        [
+          "状态",
+          "预留槽位"
+        ]
+      ]
+    },
+    "en": {
+      "summary": "Preset slot for distributed tracing and slow-request diagnostics.",
+      "description": [
+        "Reserved for an observability pipeline and latency dashboard project.",
+        "Replace in content/site.config.json when ready."
+      ],
+      "facts": [
+        [
+          "Track",
+          "Backend / Observability"
+        ],
+        [
+          "Status",
+          "Preset Slot"
+        ]
+      ]
+    },
+    "links": {},
+    "gallery": []
+  },
+  "backend-rate-limiter": {
+    "zh": {
+      "summary": "后端预留展示位：针对大模型 API 与业务接口的多维配额治理。",
+      "description": [
+        "预留给 API 限流、Token 预算治理与过载保护项目。",
+        "可在 content/site.config.json 中替换。"
+      ],
+      "facts": [
+        [
+          "分类",
+          "后端 / 稳定性"
+        ],
+        [
+          "状态",
+          "预留槽位"
+        ]
+      ]
+    },
+    "en": {
+      "summary": "Preset slot for multi-dimensional API and LLM token quota governance.",
+      "description": [
+        "Reserved for a rate limiting and budget enforcement service.",
+        "Replace in content/site.config.json when ready."
+      ],
+      "facts": [
+        [
+          "Track",
+          "Backend / Reliability"
+        ],
+        [
+          "Status",
+          "Preset Slot"
+        ]
+      ]
+    },
+    "links": {},
+    "gallery": []
+  },
+  "lab-cli-toolkit": {
+    "zh": {
+      "summary": "工程实验预留位：记录自己写过的小而美 CLI 或自动化工具。",
+      "description": [
+        "预留给开源 CLI 工具、脚手架或提效插件项目。",
+        "可在 content/site.config.json 中自由替换。"
+      ],
+      "facts": [
+        [
+          "分类",
+          "工程实验 / CLI"
+        ],
+        [
+          "状态",
+          "预留槽位"
+        ]
+      ]
+    },
+    "en": {
+      "summary": "Preset slot for open-source CLI utilities and workflow automation.",
+      "description": [
+        "Reserved for developer productivity tools and open-source CLI helpers.",
+        "Replace in content/site.config.json when ready."
+      ],
+      "facts": [
+        [
+          "Track",
+          "Labs / CLI"
+        ],
+        [
+          "Status",
+          "Preset Slot"
+        ]
+      ]
+    },
+    "links": {},
+    "gallery": []
+  },
+  "lab-prompt-workbench": {
+    "zh": {
+      "summary": "工程实验预留位：快速验证 Prompt 版本与 JSON Schema 稳定性。",
+      "description": [
+        "预留给大模型调试台、结构化输出校验器或流式交互实验项目。",
+        "可在 content/site.config.json 中自由替换。"
+      ],
+      "facts": [
+        [
+          "分类",
+          "工程实验 / AI"
+        ],
+        [
+          "状态",
+          "预留槽位"
+        ]
+      ]
+    },
+    "en": {
+      "summary": "Preset slot for testing prompt versions and structured JSON outputs.",
+      "description": [
+        "Reserved for a prompt comparison workbench or streaming UI experiment.",
+        "Replace in content/site.config.json when ready."
+      ],
+      "facts": [
+        [
+          "Track",
+          "Labs / AI"
+        ],
+        [
+          "Status",
+          "Preset Slot"
+        ]
+      ]
+    },
+    "links": {},
+    "gallery": []
+  },
+  "lab-benchmark-suite": {
+    "zh": {
+      "summary": "工程实验预留位：记录并发压测、GC 调优与 SQL 索引优化案例。",
+      "description": [
+        "预留给性能剖析与基准测试实验，向面试官展示你用数据说话的工程习惯。",
+        "可在 content/site.config.json 中自由替换。"
+      ],
+      "facts": [
+        [
+          "分类",
+          "工程实验 / 性能"
+        ],
+        [
+          "状态",
+          "预留槽位"
+        ]
+      ]
+    },
+    "en": {
+      "summary": "Preset slot for load-testing notes, flamegraphs, and SQL optimization experiments.",
+      "description": [
+        "Reserved for reproducible backend performance benchmarks and profiling write-ups.",
+        "Replace in content/site.config.json when ready."
+      ],
+      "facts": [
+        [
+          "Track",
+          "Labs / Performance"
+        ],
+        [
+          "Status",
+          "Preset Slot"
+        ]
+      ]
+    },
+    "links": {},
+    "gallery": []
+  },
+  "lab-sandbox-runner": {
+    "zh": {
+      "summary": "工程实验预留位：容器/进程资源配额、超时回收与输出流捕获。",
+      "description": [
+        "预留给 Agent Code Interpreter 沙箱执行器实验项目。",
+        "可在 content/site.config.json 中自由替换。"
+      ],
+      "facts": [
+        [
+          "分类",
+          "工程实验 / 沙箱"
+        ],
+        [
+          "状态",
+          "预留槽位"
+        ]
+      ]
+    },
+    "en": {
+      "summary": "Preset slot for a resource-bounded code execution sandbox for AI agents.",
+      "description": [
+        "Reserved for an isolated code-runner experiment supporting agent workflows.",
+        "Replace in content/site.config.json when ready."
+      ],
+      "facts": [
+        [
+          "Track",
+          "Labs / Sandbox"
+        ],
+        [
+          "Status",
+          "Preset Slot"
+        ]
+      ]
+    },
+    "links": {},
+    "gallery": []
+  },
+  "lab-portfolio-site": {
+    "zh": {
+      "summary": "基于 orocoa_web 打造的零依赖个人作品集与静态写作系统。",
+      "description": [
+        "保留原版 Three.js 点云、3D 设备转场与 WebGL 环形轮播动效，将多文件维护收敛为单一 JSON 配置与 Markdown 文章自动同步流水线。",
+        "无任何运行时后端依赖，严格 CSP 安全策略，可一键构建静态产物部署至任意托管平台。"
+      ],
+      "facts": [
+        [
+          "架构",
+          "纯静态 · 零第三方 npm 依赖"
+        ],
+        [
+          "特性",
+          "单源同步 · Markdown 编译 · 双语"
+        ],
+        [
+          "安全",
+          "严格 CSP · 隐私元数据自动清理"
+        ],
+        [
+          "状态",
+          "持续迭代中"
+        ]
+      ]
+    },
+    "en": {
+      "summary": "This portfolio itself: static interactive showcase with single-source config and Markdown posts.",
+      "description": [
+        "Built on orocoa_web with all original Three.js point-cloud, device-transition, and WebGL ring motion intact, powered by a single-source JSON + Markdown sync pipeline.",
+        "Zero runtime dependencies, strict CSP security headers, and portable static output."
+      ],
+      "facts": [
+        [
+          "Architecture",
+          "Static · Zero npm dependencies"
+        ],
+        [
+          "Features",
+          "Single-source sync · Markdown · i18n"
+        ],
+        [
+          "Security",
+          "Strict CSP · Auto metadata strip"
+        ],
+        [
+          "Status",
+          "Active"
+        ]
+      ]
+    },
+    "links": {
+      "demo": {
+        "url": "/writing/",
+        "labelZh": "阅读文章与想法",
+        "labelEn": "Read Writing & Notes"
+      }
+    },
+    "gallery": []
+  }
+}

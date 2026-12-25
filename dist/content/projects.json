@@ -1,151 +1,151 @@
 [
   {
-    "id": "tuneshape",
-    "group": "code",
+    "id": "agent-workspace",
+    "group": "agent",
     "cover": "/media/tuneshape-approved-blue-20261018.webp",
     "width": 1620,
     "height": 971,
     "monochrome": false
   },
   {
-    "id": "aievent-web",
-    "group": "code",
+    "id": "backend-gateway",
+    "group": "backend",
     "cover": "/media/project-03-selected-red-20261018.webp",
     "width": 1620,
     "height": 971,
     "monochrome": false
   },
   {
-    "id": "reprise",
-    "group": "code",
+    "id": "rag-knowledge-engine",
+    "group": "agent",
     "cover": "/media/project-02-selected-green-20261018.webp",
     "width": 1620,
     "height": 971,
     "monochrome": false
   },
   {
-    "id": "mac-setup",
-    "group": "code",
+    "id": "distributed-scheduler",
+    "group": "backend",
     "cover": "/media/project-05-selected-purple-20261018.webp",
     "width": 1620,
     "height": 971,
     "monochrome": false
   },
   {
-    "id": "ariadne",
-    "group": "code",
+    "id": "multi-agent-planner",
+    "group": "agent",
     "cover": "/media/project-01.webp",
     "width": 1440,
     "height": 960,
     "monochrome": false
   },
   {
-    "id": "aix-origin",
-    "group": "code",
+    "id": "agent-eval-harness",
+    "group": "agent",
     "cover": "/media/project-04.webp",
     "width": 1536,
     "height": 1024,
     "monochrome": false
   },
   {
-    "id": "design-01",
-    "group": "design",
+    "id": "mcp-tool-hub",
+    "group": "agent",
     "cover": "/media/project-06.webp",
     "width": 1800,
     "height": 1200,
     "monochrome": false
   },
   {
-    "id": "design-02",
-    "group": "design",
+    "id": "agent-memory-store",
+    "group": "agent",
     "cover": "/media/project-07.webp",
     "width": 1800,
     "height": 1022,
     "monochrome": false
   },
   {
-    "id": "design-03",
-    "group": "design",
+    "id": "backend-cache-layer",
+    "group": "backend",
     "cover": "/media/project-08.webp",
     "width": 1800,
     "height": 1200,
     "monochrome": false
   },
   {
-    "id": "design-04",
-    "group": "design",
+    "id": "backend-auth-service",
+    "group": "backend",
     "cover": "/media/project-09.webp",
     "width": 1024,
     "height": 586,
     "monochrome": false
   },
   {
-    "id": "design-05",
-    "group": "design",
+    "id": "backend-event-bus",
+    "group": "backend",
     "cover": "/media/project-10.webp",
     "width": 1536,
     "height": 1024,
     "monochrome": false
   },
   {
-    "id": "design-06",
-    "group": "design",
+    "id": "backend-kv-engine",
+    "group": "backend",
     "cover": "/media/project-11.webp",
     "width": 1800,
     "height": 1270,
     "monochrome": false
   },
   {
-    "id": "design-07",
-    "group": "design",
+    "id": "backend-observability",
+    "group": "backend",
     "cover": "/media/project-12.webp",
     "width": 2400,
     "height": 1698,
     "monochrome": false
   },
   {
-    "id": "design-08",
-    "group": "design",
+    "id": "backend-rate-limiter",
+    "group": "backend",
     "cover": "/media/project-13.webp",
     "width": 1800,
     "height": 1270,
     "monochrome": false
   },
   {
-    "id": "design-09",
-    "group": "design",
+    "id": "lab-cli-toolkit",
+    "group": "labs",
     "cover": "/media/project-14.webp",
     "width": 1800,
     "height": 1270,
     "monochrome": false
   },
   {
-    "id": "story-catchers",
-    "group": "practice",
+    "id": "lab-prompt-workbench",
+    "group": "labs",
     "cover": "/media/project-15.webp",
     "width": 1800,
     "height": 1350,
     "monochrome": false
   },
   {
-    "id": "homegrow-plastic",
-    "group": "practice",
+    "id": "lab-benchmark-suite",
+    "group": "labs",
     "cover": "/media/project-16.webp",
     "width": 2200,
     "height": 1558,
     "monochrome": false
   },
   {
-    "id": "photography",
-    "group": "practice",
+    "id": "lab-sandbox-runner",
+    "group": "labs",
     "cover": "/media/project-17.webp",
     "width": 1536,
     "height": 1024,
     "monochrome": false
   },
   {
-    "id": "mupahkc",
-    "group": "practice",
+    "id": "lab-portfolio-site",
+    "group": "labs",
     "cover": "/media/project-18.webp",
     "width": 1619,
     "height": 971,

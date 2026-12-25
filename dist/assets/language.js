@@ -1,9 +1,16 @@
 // One language preference is shared by the homepage and every local route.
-const storageKey = 'orocoa-webdemo-language';
+/* SYNC:LANG-START */
+const storageKey = "ray-portfolio-language";
+const defaultLanguage = "zh";
+/* SYNC:LANG-END */
 const listeners = new Set();
 function savedLanguage() {
-  try { return sessionStorage.getItem(storageKey) === 'zh' ? 'zh' : 'en'; }
-  catch { return 'en'; }
+  try {
+    const saved = sessionStorage.getItem(storageKey);
+    return saved === 'zh' || saved === 'en' ? saved : defaultLanguage;
+  } catch {
+    return defaultLanguage;
+  }
 }
 let language = savedLanguage();
 function updateDocument() {
