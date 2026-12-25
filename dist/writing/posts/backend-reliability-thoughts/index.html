@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title data-zh="后端开发里的三个“看起来小、线上很致命”的边界 — Ray" data-en="Three Small Backend Edge Cases That Matter in Production — Ray">后端开发里的三个“看起来小、线上很致命”的边界 — Ray</title>
+  <meta name="description" content="关于接口幂等、超时传递与并发竞态的一些后端工程随笔。">
+  <link rel="icon" type="image/png" href="/assets/favicon-orocoa-20260929.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon-orocoa-20260929.png">
+  <link rel="stylesheet" href="/vi/tokens.css"><link rel="stylesheet" href="/vi/icons.css"><link rel="stylesheet" href="/vi/base.css"><link rel="stylesheet" href="/writing/writing.css">
+  <script type="module" src="/writing/app.js"></script>
+  <script type="module" src="/vi/page-motion.js"></script>
+  <link rel="canonical" href="https://ray-portfolio.example.com/writing/posts/backend-reliability-thoughts/" data-site-root="https://ray-portfolio.example.com/">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="author" content="Ray">
+</head>
+<body class="writing-page">
+  <header class="writing-header">
+    <a class="ts-btn ts-btn--icon" href="/writing/" aria-label="返回文章列表" data-aria-zh="返回文章列表" data-aria-en="Back to writing"><span class="vi-icon" data-icon="chevron-left" aria-hidden="true"></span></a>
+    <nav class="writing-nav" aria-label="Primary">
+      <a class="ts-btn" href="/project/" data-zh="作品画廊" data-en="Projects">作品画廊</a>
+      <a class="ts-btn" href="/writing/" aria-current="page" data-zh="文章与想法" data-en="Writing">文章与想法</a>
+    </nav>
+    <div class="writing-lang" role="group" aria-label="Language">
+      <button id="writing-lang-zh" class="ts-btn" type="button" lang="zh-CN" aria-pressed="true">中</button>
+      <button id="writing-lang-en" class="ts-btn" type="button" lang="en" aria-pressed="false">EN</button>
+    </div>
+  </header>
+  <main class="post-main">
+    <article>
+      <header class="post-header">
+        <div class="post-meta-row">
+          <time datetime="2026-12-20">2026-12-20</time>
+          <span data-zh="约 2 分钟阅读" data-en="2 min read">约 2 分钟阅读</span>
+          <span class="writing-pill">后端</span><span class="writing-pill">系统设计</span>
+        </div>
+        <h1 class="post-title" data-zh="后端开发里的三个“看起来小、线上很致命”的边界" data-en="Three Small Backend Edge Cases That Matter in Production">后端开发里的三个“看起来小、线上很致命”的边界</h1>
+        <p class="post-summary" data-zh="关于接口幂等、超时传递与并发竞态的一些后端工程随笔。" data-en="Practical backend engineering notes on idempotency, timeout propagation, and race conditions.">关于接口幂等、超时传递与并发竞态的一些后端工程随笔。</p>
+        <p class="post-lang-note" data-lang-note hidden>This note is written in Chinese; navigation and summaries are translated into English.</p>
+      </header>
+      <div class="post-body">
+<h2>1. 永远假设请求会重试</h2>
+<p>客户端弱网重发、网关自动重试、消息队列至少一次投递，都会让同一个写请求到达后端两次以上。与其祈祷上游只发一次，不如在写边界把<strong>幂等键 + 唯一约束 / 状态机条件更新</strong>做成默认动作。</p>
+<h2>2. 没有超时的下游调用等于隐形雪崩</h2>
+<p>调用外部 API（尤其是耗时波动很大的 LLM 接口）或下游 RPC 时，不设超时和熔断就会把整个工作线程池拖死。合理做法是把<strong>全链路剩余时间（Deadline）</strong>向下传递，而不是每层拍脑袋写一个固定超时。</p>
+<pre><code class="language-go">ctx, cancel := context.WithTimeout(parentCtx, 5*time.Second)
+defer cancel()</code></pre>
+<h2>3. 先查再写（Check-Then-Write）的并发陷阱</h2>
+<p>高并发下最容易写出下面这种看似没问题、压测必炸的逻辑：先 <code>SELECT</code> 检查余额或库存，再 <code>UPDATE</code> 扣减。涉及并发一致性的写操作，应当放进<strong>同一事务边界</strong>或使用带条件的原子更新语句。</p>
+<hr>
+<p>这篇是个人网站的示例随笔模板：以后写新文章只需要在 <code>content/posts/</code> 目录下新建一个 <code>.md</code> 文件，重新预览或构建就会自动出现在 <code>/writing/</code> 页面中。</p>
+      </div>
+    </article>
+    <footer class="post-footer">
+      <a class="ts-btn" href="/writing/" data-zh="← 全部文章" data-en="← All Writing">← 全部文章</a>
+      <nav class="post-pager" aria-label="Adjacent articles">
+        <a class="ts-btn" href="/writing/posts/agent-workflow-architecture/" data-zh="← 从零设计一个可控的 AI Agent 工作流" data-en="← Designing a Controllable AI Agent Workflow">← 从零设计一个可控的 AI Agent 工作流</a>
+      </nav>
+    </footer>
+  </main>
+</body>
+</html>

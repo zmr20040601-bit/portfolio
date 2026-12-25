@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title data-zh="文章与想法 — Ray" data-en="Writing &amp; Notes — Ray">文章与想法 — Ray</title>
+  <meta name="description" content="Ray 的个人网站与校招作品集：聚焦 AI Agent 应用、后端系统架构、可在线体验的工程项目与技术写作。">
+  <link rel="icon" type="image/png" href="/assets/favicon-orocoa-20260929.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon-orocoa-20260929.png">
+  <link rel="stylesheet" href="/vi/tokens.css"><link rel="stylesheet" href="/vi/icons.css"><link rel="stylesheet" href="/vi/base.css"><link rel="stylesheet" href="/writing/writing.css">
+  <script type="module" src="/writing/app.js"></script>
+  <script type="module" src="/vi/page-motion.js"></script>
+  <link rel="canonical" href="https://ray-portfolio.example.com/writing/" data-site-root="https://ray-portfolio.example.com/">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="author" content="Ray">
+</head>
+<body class="writing-page">
+  <header class="writing-header">
+    <a class="ts-btn ts-btn--icon" href="/#profile" aria-label="返回首页" data-aria-zh="返回首页" data-aria-en="Back to home"><span class="vi-icon" data-icon="chevron-left" aria-hidden="true"></span></a>
+    <nav class="writing-nav" aria-label="Primary">
+      <a class="ts-btn" href="/project/" data-zh="作品画廊" data-en="Projects">作品画廊</a>
+      <a class="ts-btn" href="/writing/" aria-current="page" data-zh="文章与想法" data-en="Writing">文章与想法</a>
+    </nav>
+    <div class="writing-lang" role="group" aria-label="Language">
+      <button id="writing-lang-zh" class="ts-btn" type="button" lang="zh-CN" aria-pressed="true">中</button>
+      <button id="writing-lang-en" class="ts-btn" type="button" lang="en" aria-pressed="false">EN</button>
+    </div>
+  </header>
+  <main class="writing-main">
+    <section class="writing-hero">
+      <p class="writing-kicker" data-zh="Ray · 工程随笔" data-en="Ray · NOTES">Ray · 工程随笔</p>
+      <h1 class="writing-title" data-zh="文章与想法" data-en="Writing & Notes">文章与想法</h1>
+      <p class="writing-lead" data-zh="记录我在 AI Agent、后端架构与工程落地中的实践复盘和思考。新增文章只需在 content/posts/ 放入 Markdown 文件。" data-en="Engineering notes and architecture thoughts on AI Agents, backend systems, and practical software design.">记录我在 AI Agent、后端架构与工程落地中的实践复盘和思考。新增文章只需在 content/posts/ 放入 Markdown 文件。</p>
+    </section>
+    <div class="writing-filters" role="group" aria-label="Filter by tag">
+      <button class="ts-btn writing-tag" type="button" data-filter-tag="all" aria-pressed="true" data-zh="全部" data-en="All">全部</button>
+        <button class="ts-btn writing-tag" type="button" data-filter-tag="AI Agent" aria-pressed="false">AI Agent</button>
+        <button class="ts-btn writing-tag" type="button" data-filter-tag="工程实践" aria-pressed="false">工程实践</button>
+        <button class="ts-btn writing-tag" type="button" data-filter-tag="后端" aria-pressed="false">后端</button>
+        <button class="ts-btn writing-tag" type="button" data-filter-tag="系统设计" aria-pressed="false">系统设计</button>
+    </div>
+    <ul class="writing-list">
+      <li class="writing-item" data-tags="AI Agent|工程实践">
+        <a class="writing-card" href="/writing/posts/agent-workflow-architecture/">
+          <time class="writing-card-date" datetime="2026-12-25">2026-12-25</time>
+          <div class="writing-card-body">
+            <h2 class="writing-card-title" data-zh="从零设计一个可控的 AI Agent 工作流" data-en="Designing a Controllable AI Agent Workflow">从零设计一个可控的 AI Agent 工作流</h2>
+            <p class="writing-card-summary" data-zh="记录我在构建工具调用、状态编排与失败兜底时的几个核心工程取舍。" data-en="Engineering trade-offs around tool calling, state orchestration, and failure recovery.">记录我在构建工具调用、状态编排与失败兜底时的几个核心工程取舍。</p>
+            <div class="writing-card-meta"><span class="writing-pill">AI Agent</span><span class="writing-pill">工程实践</span><span data-zh="约 2 分钟阅读" data-en="2 min read">约 2 分钟阅读</span></div>
+          </div>
+          <span class="writing-card-arrow" aria-hidden="true"><span class="vi-icon" data-icon="arrow-up-right"></span></span>
+        </a>
+      </li>
+      <li class="writing-item" data-tags="后端|系统设计">
+        <a class="writing-card" href="/writing/posts/backend-reliability-thoughts/">
+          <time class="writing-card-date" datetime="2026-12-20">2026-12-20</time>
+          <div class="writing-card-body">
+            <h2 class="writing-card-title" data-zh="后端开发里的三个“看起来小、线上很致命”的边界" data-en="Three Small Backend Edge Cases That Matter in Production">后端开发里的三个“看起来小、线上很致命”的边界</h2>
+            <p class="writing-card-summary" data-zh="关于接口幂等、超时传递与并发竞态的一些后端工程随笔。" data-en="Practical backend engineering notes on idempotency, timeout propagation, and race conditions.">关于接口幂等、超时传递与并发竞态的一些后端工程随笔。</p>
+            <div class="writing-card-meta"><span class="writing-pill">后端</span><span class="writing-pill">系统设计</span><span data-zh="约 2 分钟阅读" data-en="2 min read">约 2 分钟阅读</span></div>
+          </div>
+          <span class="writing-card-arrow" aria-hidden="true"><span class="vi-icon" data-icon="arrow-up-right"></span></span>
+        </a>
+      </li>
+    </ul>
+    <p class="writing-empty" hidden data-zh="该标签下暂无文章。" data-en="No articles match this tag yet.">该标签下暂无文章。</p>
+  </main>
+</body>
+</html>

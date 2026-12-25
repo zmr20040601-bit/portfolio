@@ -7,5 +7,6 @@
 - Bricolage Grotesque and Source Han Sans: SIL Open Font License 1.1. Notices are preserved in LICENSES/Bricolage-OFL.txt and LICENSES/SourceHanSans-OFL.txt. Source: https://github.com/ateliertriay/bricolage and https://github.com/adobe-fonts/source-han-sans.
 - MacBook transition geometry: adapted from the Poimandres floating-laptop example, https://github.com/pmndrs/examples/tree/main/examples/floating-laptop. MIT, copyright 2024 Poimandres; license in LICENSES/Device-Mac-MIT.txt. Decompressed, rescaled and retopologized into a simplified shell and controls.
 - iPad transition geometry: adapted from Apple Ipad Pro 2020 by ArjB / arjunbalan, https://sketchfab.com/3d-models/apple-ipad-pro-2020-6c744f3da64247cfb2a0cbfeaf361c87. CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Resurfaced into a simplified landscape shell; dimensions and edge control informed the retained geometry. Logo, cameras and ports are omitted. This does not assert exact current Apple hardware specifications.
+- TuneShape button motion parameters (`hover-invert` and `basic-button` timing/easing curves adapted for `/writing/` controls): MIT, source https://github.com/orocoa/TuneShape.
 
 Retained portfolio artwork, third-party trademarks and the computer point cloud are outside the website code license. See ASSETS.md.

@@ -1,4 +1,4 @@
-import { readdir, readFile, writeFile, mkdir } from 'node:fs/promises';
+import { readdir, readFile, writeFile, mkdir, rm } from 'node:fs/promises';
 import { resolve, extname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { compilePost } from './markdown.mjs';
@@ -270,6 +270,154 @@ async function loadPosts(postsDir) {
   }
   posts.sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
   return posts;
+}
+
+async function syncWritingPages(distDir, config, posts) {
+  const { site } = config;
+  const writingDir = resolve(distDir, 'writing');
+  const postsRoot = resolve(writingDir, 'posts');
+  await mkdir(postsRoot, { recursive: true });
+
+  // Clean stale generated post directories so deleted/draft posts leave no leftovers.
+  const activeSlugs = new Set(posts.map(p => p.slug));
+  const existingDirs = await readdir(postsRoot, { withFileTypes: true });
+  for (const entry of existingDirs) {
+    if (!activeSlugs.has(entry.name)) {
+      await rm(resolve(postsRoot, entry.name), { recursive: true, force: true });
+    }
+  }
+
+  const allTags = [...new Set(posts.flatMap(p => p.tags))];
+  const filterButtons = [
+    `<button class="ts-btn writing-tag" type="button" data-filter-tag="all" aria-pressed="true" data-zh="全部" data-en="All">全部</button>`,
+    ...allTags.map(tag => `<button class="ts-btn writing-tag" type="button" data-filter-tag="${escapeHtml(tag)}" aria-pressed="false">${escapeHtml(tag)}</button>`),
+  ].join('\n        ');
+
+  const listItems = posts.map(post => {
+    const tagsAttr = post.tags.join('|');
+    const pills = post.tags.map(t => `<span class="writing-pill">${escapeHtml(t)}</span>`).join('');
+    return `      <li class="writing-item" data-tags="${escapeHtml(tagsAttr)}">
+        <a class="writing-card" href="/writing/posts/${escapeHtml(post.slug)}/">
+          <time class="writing-card-date" datetime="${escapeHtml(post.date)}">${escapeHtml(post.date)}</time>
+          <div class="writing-card-body">
+            <h2 class="writing-card-title" data-zh="${escapeHtml(post.title)}" data-en="${escapeHtml(post.titleEn)}">${escapeHtml(post.title)}</h2>
+            <p class="writing-card-summary" data-zh="${escapeHtml(post.summary)}" data-en="${escapeHtml(post.summaryEn)}">${escapeHtml(post.summary)}</p>
+            <div class="writing-card-meta">${pills}<span data-zh="约 ${post.readingMinutes} 分钟阅读" data-en="${post.readingMinutes} min read">约 ${post.readingMinutes} 分钟阅读</span></div>
+          </div>
+          <span class="writing-card-arrow" aria-hidden="true"><span class="vi-icon" data-icon="arrow-up-right"></span></span>
+        </a>
+      </li>`;
+  }).join('\n');
+
+  const headerHtml = ({ backHref, backZh, backEn }) => `  <header class="writing-header">
+    <a class="ts-btn ts-btn--icon" href="${escapeHtml(backHref)}" aria-label="${escapeHtml(backZh)}" data-aria-zh="${escapeHtml(backZh)}" data-aria-en="${escapeHtml(backEn)}"><span class="vi-icon" data-icon="chevron-left" aria-hidden="true"></span></a>
+    <nav class="writing-nav" aria-label="Primary">
+      <a class="ts-btn" href="/project/" data-zh="作品画廊" data-en="Projects">作品画廊</a>
+      <a class="ts-btn" href="/writing/" aria-current="page" data-zh="文章与想法" data-en="Writing">文章与想法</a>
+    </nav>
+    <div class="writing-lang" role="group" aria-label="Language">
+      <button id="writing-lang-zh" class="ts-btn" type="button" lang="zh-CN" aria-pressed="true">中</button>
+      <button id="writing-lang-en" class="ts-btn" type="button" lang="en" aria-pressed="false">EN</button>
+    </div>
+  </header>`;
+
+  const indexTitleZh = `文章与想法 — ${site.brand}`;
+  const indexTitleEn = `Writing & Notes — ${site.brand}`;
+  const indexHtml = `<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title data-zh="${escapeHtml(indexTitleZh)}" data-en="${escapeHtml(indexTitleEn)}">${escapeHtml(indexTitleZh)}</title>
+  <meta name="description" content="${escapeHtml(site.description.zh)}">
+  <link rel="icon" type="image/png" href="/assets/favicon-orocoa-20260929.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon-orocoa-20260929.png">
+  <link rel="stylesheet" href="/vi/tokens.css"><link rel="stylesheet" href="/vi/icons.css"><link rel="stylesheet" href="/vi/base.css"><link rel="stylesheet" href="/writing/writing.css">
+  <script type="module" src="/writing/app.js"></script>
+  <script type="module" src="/vi/page-motion.js"></script>
+  <link rel="canonical" href="${escapeHtml(site.origin)}writing/" data-site-root="${escapeHtml(site.origin)}">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="author" content="${escapeHtml(site.brand)}">
+</head>
+<body class="writing-page">
+${headerHtml({ backHref: '/#profile', backZh: '返回首页', backEn: 'Back to home' })}
+  <main class="writing-main">
+    <section class="writing-hero">
+      <p class="writing-kicker" data-zh="${escapeHtml(site.brand)} · 工程随笔" data-en="${escapeHtml(site.brand)} · NOTES">${escapeHtml(site.brand)} · 工程随笔</p>
+      <h1 class="writing-title" data-zh="文章与想法" data-en="Writing & Notes">文章与想法</h1>
+      <p class="writing-lead" data-zh="记录我在 AI Agent、后端架构与工程落地中的实践复盘和思考。新增文章只需在 content/posts/ 放入 Markdown 文件。" data-en="Engineering notes and architecture thoughts on AI Agents, backend systems, and practical software design.">记录我在 AI Agent、后端架构与工程落地中的实践复盘和思考。新增文章只需在 content/posts/ 放入 Markdown 文件。</p>
+    </section>
+    <div class="writing-filters" role="group" aria-label="Filter by tag">
+      ${filterButtons}
+    </div>
+    <ul class="writing-list">
+${listItems}
+    </ul>
+    <p class="writing-empty" hidden data-zh="该标签下暂无文章。" data-en="No articles match this tag yet.">该标签下暂无文章。</p>
+  </main>
+</body>
+</html>
+`;
+  await writeFile(resolve(writingDir, 'index.html'), indexHtml);
+
+  for (let i = 0; i < posts.length; i++) {
+    const post = posts[i];
+    const prev = i > 0 ? posts[i - 1] : null;
+    const next = i < posts.length - 1 ? posts[i + 1] : null;
+    const postDir = resolve(postsRoot, post.slug);
+    await mkdir(postDir, { recursive: true });
+    const pills = post.tags.map(t => `<span class="writing-pill">${escapeHtml(t)}</span>`).join('');
+    const titleZh = `${post.title} — ${site.brand}`;
+    const titleEn = `${post.titleEn} — ${site.brand}`;
+    const pagerLinks = [
+      prev ? `<a class="ts-btn" href="/writing/posts/${escapeHtml(prev.slug)}/" data-zh="← ${escapeHtml(prev.title)}" data-en="← ${escapeHtml(prev.titleEn)}">← ${escapeHtml(prev.title)}</a>` : '',
+      next ? `<a class="ts-btn" href="/writing/posts/${escapeHtml(next.slug)}/" data-zh="${escapeHtml(next.title)} →" data-en="${escapeHtml(next.titleEn)} →">${escapeHtml(next.title)} →</a>` : '',
+    ].filter(Boolean).join('\n        ');
+
+    const postHtml = `<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title data-zh="${escapeHtml(titleZh)}" data-en="${escapeHtml(titleEn)}">${escapeHtml(titleZh)}</title>
+  <meta name="description" content="${escapeHtml(post.summary)}">
+  <link rel="icon" type="image/png" href="/assets/favicon-orocoa-20260929.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon-orocoa-20260929.png">
+  <link rel="stylesheet" href="/vi/tokens.css"><link rel="stylesheet" href="/vi/icons.css"><link rel="stylesheet" href="/vi/base.css"><link rel="stylesheet" href="/writing/writing.css">
+  <script type="module" src="/writing/app.js"></script>
+  <script type="module" src="/vi/page-motion.js"></script>
+  <link rel="canonical" href="${escapeHtml(site.origin)}writing/posts/${escapeHtml(post.slug)}/" data-site-root="${escapeHtml(site.origin)}">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="author" content="${escapeHtml(site.brand)}">
+</head>
+<body class="writing-page">
+${headerHtml({ backHref: '/writing/', backZh: '返回文章列表', backEn: 'Back to writing' })}
+  <main class="post-main">
+    <article>
+      <header class="post-header">
+        <div class="post-meta-row">
+          <time datetime="${escapeHtml(post.date)}">${escapeHtml(post.date)}</time>
+          <span data-zh="约 ${post.readingMinutes} 分钟阅读" data-en="${post.readingMinutes} min read">约 ${post.readingMinutes} 分钟阅读</span>
+          ${pills}
+        </div>
+        <h1 class="post-title" data-zh="${escapeHtml(post.title)}" data-en="${escapeHtml(post.titleEn)}">${escapeHtml(post.title)}</h1>
+        <p class="post-summary" data-zh="${escapeHtml(post.summary)}" data-en="${escapeHtml(post.summaryEn)}">${escapeHtml(post.summary)}</p>
+        <p class="post-lang-note" data-lang-note hidden>This note is written in Chinese; navigation and summaries are translated into English.</p>
+      </header>
+      <div class="post-body">
+${post.html}
+      </div>
+    </article>
+    <footer class="post-footer">
+      <a class="ts-btn" href="/writing/" data-zh="← 全部文章" data-en="← All Writing">← 全部文章</a>
+      <nav class="post-pager" aria-label="Adjacent articles">
+        ${pagerLinks}
+      </nav>
+    </footer>
+  </main>
+</body>
+</html>
+`;
+    await writeFile(resolve(postDir, 'index.html'), postHtml);
+  }
 }
 
 export async function syncSite({ rootDir = defaultRoot } = {}) {
@@ -547,7 +695,10 @@ bindTranslations([
     await writeFile(filePath, html);
   }
 
-  // 6. Sync dist/sitemap.xml & dist/robots.txt
+  // 6. Sync /writing/ static pages
+  await syncWritingPages(distDir, config, posts);
+
+  // 7. Sync dist/sitemap.xml & dist/robots.txt
   const sitemapUrls = [
     site.origin,
     `${site.origin}project/`,

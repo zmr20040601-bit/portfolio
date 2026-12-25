@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title data-zh="从零设计一个可控的 AI Agent 工作流 — Ray" data-en="Designing a Controllable AI Agent Workflow — Ray">从零设计一个可控的 AI Agent 工作流 — Ray</title>
+  <meta name="description" content="记录我在构建工具调用、状态编排与失败兜底时的几个核心工程取舍。">
+  <link rel="icon" type="image/png" href="/assets/favicon-orocoa-20260929.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon-orocoa-20260929.png">
+  <link rel="stylesheet" href="/vi/tokens.css"><link rel="stylesheet" href="/vi/icons.css"><link rel="stylesheet" href="/vi/base.css"><link rel="stylesheet" href="/writing/writing.css">
+  <script type="module" src="/writing/app.js"></script>
+  <script type="module" src="/vi/page-motion.js"></script>
+  <link rel="canonical" href="https://ray-portfolio.example.com/writing/posts/agent-workflow-architecture/" data-site-root="https://ray-portfolio.example.com/">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="author" content="Ray">
+</head>
+<body class="writing-page">
+  <header class="writing-header">
+    <a class="ts-btn ts-btn--icon" href="/writing/" aria-label="返回文章列表" data-aria-zh="返回文章列表" data-aria-en="Back to writing"><span class="vi-icon" data-icon="chevron-left" aria-hidden="true"></span></a>
+    <nav class="writing-nav" aria-label="Primary">
+      <a class="ts-btn" href="/project/" data-zh="作品画廊" data-en="Projects">作品画廊</a>
+      <a class="ts-btn" href="/writing/" aria-current="page" data-zh="文章与想法" data-en="Writing">文章与想法</a>
+    </nav>
+    <div class="writing-lang" role="group" aria-label="Language">
+      <button id="writing-lang-zh" class="ts-btn" type="button" lang="zh-CN" aria-pressed="true">中</button>
+      <button id="writing-lang-en" class="ts-btn" type="button" lang="en" aria-pressed="false">EN</button>
+    </div>
+  </header>
+  <main class="post-main">
+    <article>
+      <header class="post-header">
+        <div class="post-meta-row">
+          <time datetime="2026-12-25">2026-12-25</time>
+          <span data-zh="约 2 分钟阅读" data-en="2 min read">约 2 分钟阅读</span>
+          <span class="writing-pill">AI Agent</span><span class="writing-pill">工程实践</span>
+        </div>
+        <h1 class="post-title" data-zh="从零设计一个可控的 AI Agent 工作流" data-en="Designing a Controllable AI Agent Workflow">从零设计一个可控的 AI Agent 工作流</h1>
+        <p class="post-summary" data-zh="记录我在构建工具调用、状态编排与失败兜底时的几个核心工程取舍。" data-en="Engineering trade-offs around tool calling, state orchestration, and failure recovery.">记录我在构建工具调用、状态编排与失败兜底时的几个核心工程取舍。</p>
+        <p class="post-lang-note" data-lang-note hidden>This note is written in Chinese; navigation and summaries are translated into English.</p>
+      </header>
+      <div class="post-body">
+<h2>为什么纯 Prompt 很难扛住真实场景</h2>
+<p>刚开始做 AI Agent 时，最容易陷入的误区是把所有流程控制都塞进一段超长 System Prompt 里，指望模型每次都严格按步骤调用工具。演示环境里看起来很聪明，但一旦进入真实用户输入，常见的问题会立刻暴露：</p>
+<ul><li>工具参数偶尔缺字段或类型漂移，导致下游接口直接报错</li><li>多步任务中途超时后没有状态快照，只能从头重跑</li><li>缺少步数上限与预算熔断，出现死循环调用</li></ul>
+<h2>把“思考”和“控制流”分开</h2>
+<p>我在项目里更倾向于把架构拆成两层：</p>
+<ol><li><strong>确定性外层编排</strong>：由后端代码明确管理状态流转、工具白名单、单步超时、重试次数与幂等键。</li><li><strong>模型决策内核</strong>：只负责在清晰约束下决定“选哪个工具”或“组织最终答复”，输出必须经过结构化校验。</li></ol>
+<pre><code class="language-json">{
+  &quot;step&quot;: &quot;search_docs&quot;,
+  &quot;maxRetries&quot;: 2,
+  &quot;timeoutMs&quot;: 8000,
+  &quot;idempotencyKey&quot;: &quot;run-01-step-2&quot;
+}</code></pre>
+<blockquote><p>一个好的 Agent 系统不是让模型拥有无限自由，而是用工程护栏把不确定性收敛在可控边界内。</p></blockquote>
+<h2>后续计划</h2>
+<p>随着项目持续迭代，我还会在这篇笔记里补充评测集搭建、工具调用延迟优化以及流式前端交互的完整踩坑记录。欢迎回到<a href="/project/">项目画廊</a>查看实际落地效果。</p>
+      </div>
+    </article>
+    <footer class="post-footer">
+      <a class="ts-btn" href="/writing/" data-zh="← 全部文章" data-en="← All Writing">← 全部文章</a>
+      <nav class="post-pager" aria-label="Adjacent articles">
+        <a class="ts-btn" href="/writing/posts/backend-reliability-thoughts/" data-zh="后端开发里的三个“看起来小、线上很致命”的边界 →" data-en="Three Small Backend Edge Cases That Matter in Production →">后端开发里的三个“看起来小、线上很致命”的边界 →</a>
+      </nav>
+    </footer>
+  </main>
+</body>
+</html>
