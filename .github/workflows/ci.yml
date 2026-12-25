@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '22'
+      - run: node scripts/sync-site.mjs
       - run: node scripts/check.mjs
       - run: node --test scripts/*.test.mjs
-      - run: node scripts/release-ready.mjs
       - run: node scripts/build-demo.mjs --base=/

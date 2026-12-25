@@ -259,7 +259,7 @@ function buildProjectHead(config, { isAbout }) {
   return `  <title>${escapeHtml(pageTitle)}</title><link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon-orocoa-20260929.png"><meta name="description" content="${escapeHtml(desc)}">
   <link rel="icon" type="image/png" href="/assets/favicon-orocoa-20260929.png">
   <link rel="stylesheet" href="/vi/tokens.css"><link rel="stylesheet" href="/vi/icons.css"><link rel="stylesheet" href="/vi/base.css">
-  <link rel="stylesheet" href="/assets/document-preview.css"><link rel="stylesheet" href="/project/project.css"><link rel="stylesheet" href="/assets/project-cta.css">
+  <link rel="stylesheet" href="/project/project.css"><link rel="stylesheet" href="/assets/project-cta.css">
   <script type="module" src="/project/app.js"></script>
   <script type="module" src="/vi/page-motion.js"></script>
   <!-- Public project identity and canonical search / sharing metadata. -->
@@ -329,7 +329,7 @@ async function syncWritingPages(distDir, config, posts) {
   ].join('\n        ');
 
   const listItems = posts.map(post => {
-    const tagsAttr = post.tags.join('|');
+    const tagsAttr = JSON.stringify(post.tags);
     const pills = post.tags.map(t => `<span class="writing-pill">${escapeHtml(t)}</span>`).join('');
     const readZh = `约 ${post.readingMinutes} 分钟阅读`;
     const readEn = `${post.readingMinutes} min read`;
@@ -360,12 +360,14 @@ async function syncWritingPages(distDir, config, posts) {
 
   const indexTitleZh = `文章与想法 — ${site.brand}`;
   const indexTitleEn = `Writing & Notes — ${site.brand}`;
+  const ogImage = `${site.origin}${config.projects[0].cover.replace(/^\//, '')}`;
+  const indexDesc = pick(site.description.zh, site.description.en);
   const indexHtml = `<!doctype html>
 <html lang="${htmlLang}">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title data-zh="${escapeHtml(indexTitleZh)}" data-en="${escapeHtml(indexTitleEn)}">${escapeHtml(pick(indexTitleZh, indexTitleEn))}</title>
-  <meta name="description" content="${escapeHtml(pick(site.description.zh, site.description.en))}">
+  <meta name="description" content="${escapeHtml(indexDesc)}">
   <link rel="icon" type="image/png" href="/assets/favicon-orocoa-20260929.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon-orocoa-20260929.png">
   <link rel="stylesheet" href="/vi/tokens.css"><link rel="stylesheet" href="/vi/icons.css"><link rel="stylesheet" href="/vi/base.css"><link rel="stylesheet" href="/writing/writing.css">
@@ -374,6 +376,16 @@ async function syncWritingPages(distDir, config, posts) {
   <link rel="canonical" href="${escapeHtml(site.origin)}writing/" data-site-root="${escapeHtml(site.origin)}">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="author" content="${escapeHtml(site.brand)}">
+  <meta property="og:site_name" content="${escapeHtml(site.brand)}">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="${escapeHtml(pick(indexTitleZh, indexTitleEn))}">
+  <meta property="og:description" content="${escapeHtml(indexDesc)}">
+  <meta property="og:url" content="${escapeHtml(site.origin)}writing/">
+  <meta property="og:image" content="${escapeHtml(ogImage)}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${escapeHtml(pick(indexTitleZh, indexTitleEn))}">
+  <meta name="twitter:description" content="${escapeHtml(indexDesc)}">
+  <meta name="twitter:image" content="${escapeHtml(ogImage)}">
 </head>
 <body class="writing-page">
 ${headerHtml({ backHref: '/#profile', backZh: '返回首页', backEn: 'Back to home' })}
@@ -412,20 +424,33 @@ ${listItems}
       next ? `<a class="ts-btn" href="/writing/posts/${escapeHtml(next.slug)}/" data-zh="${escapeHtml(next.title)} →" data-en="${escapeHtml(next.titleEn)} →">${escapeHtml(pick(next.title, next.titleEn))} →</a>` : '',
     ].filter(Boolean).join('\n        ');
 
+    const postUrl = `${site.origin}writing/posts/${post.slug}/`;
+    const postDesc = pick(post.summary, post.summaryEn);
+    const postTitle = pick(titleZh, titleEn);
     const postHtml = `<!doctype html>
 <html lang="${htmlLang}">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <title data-zh="${escapeHtml(titleZh)}" data-en="${escapeHtml(titleEn)}">${escapeHtml(pick(titleZh, titleEn))}</title>
-  <meta name="description" content="${escapeHtml(pick(post.summary, post.summaryEn))}">
+  <title data-zh="${escapeHtml(titleZh)}" data-en="${escapeHtml(titleEn)}">${escapeHtml(postTitle)}</title>
+  <meta name="description" content="${escapeHtml(postDesc)}">
   <link rel="icon" type="image/png" href="/assets/favicon-orocoa-20260929.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon-orocoa-20260929.png">
   <link rel="stylesheet" href="/vi/tokens.css"><link rel="stylesheet" href="/vi/icons.css"><link rel="stylesheet" href="/vi/base.css"><link rel="stylesheet" href="/writing/writing.css">
   <script type="module" src="/writing/app.js"></script>
   <script type="module" src="/vi/page-motion.js"></script>
-  <link rel="canonical" href="${escapeHtml(site.origin)}writing/posts/${escapeHtml(post.slug)}/" data-site-root="${escapeHtml(site.origin)}">
+  <link rel="canonical" href="${escapeHtml(postUrl)}" data-site-root="${escapeHtml(site.origin)}">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="author" content="${escapeHtml(site.brand)}">
+  <meta property="og:site_name" content="${escapeHtml(site.brand)}">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="${escapeHtml(postTitle)}">
+  <meta property="og:description" content="${escapeHtml(postDesc)}">
+  <meta property="og:url" content="${escapeHtml(postUrl)}">
+  <meta property="og:image" content="${escapeHtml(ogImage)}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${escapeHtml(postTitle)}">
+  <meta name="twitter:description" content="${escapeHtml(postDesc)}">
+  <meta name="twitter:image" content="${escapeHtml(ogImage)}">
 </head>
 <body class="writing-page">
 ${headerHtml({ backHref: '/writing/', backZh: '返回文章列表', backEn: 'Back to writing' })}
@@ -669,6 +694,7 @@ bindTranslations([
   const homePath = resolve(distDir, 'index.html');
   let homeHtml = await readFile(homePath, 'utf8');
   homeHtml = homeHtml.replace(/<html lang="[^"]*">/, `<html lang="${htmlLang}">`);
+  homeHtml = homeHtml.replace(/<section class="homepage" aria-label="[^"]*">/, `<section class="homepage" aria-label="${escapeHtml(defaultLang === 'zh' ? `${site.brand} 首页` : `${site.brand} homepage`)}">`);
   homeHtml = replaceMarker(homeHtml, 'HEAD-META',
     `  <meta name="theme-color" content="#000000"><meta name="description" content="${escapeHtml(site.description[defaultLang])}">\n  <title>${escapeHtml(site.title[defaultLang])}</title>`);
   homeHtml = replaceMarker(homeHtml, 'SEO',
@@ -705,10 +731,10 @@ bindTranslations([
     `  <noscript><p>Browse the <a href="/project/">project index</a> or <a href="/writing/">writing</a>.</p></noscript>`);
   await writeAtomic(homePath, homeHtml);
 
-  // 5. Sync dist/project/index.html & dist/project/about/index.html
-  const projectNav = `    <nav class="project-navigation" aria-label="Project navigation">
-      <a class="project-tab project-tab-about" data-surface="about" href="/project/about/?project=${escapeHtml(firstProject.id)}"><span>About</span></a>
-      <a class="project-tab project-tab-index" data-surface="project" href="/project/" aria-current="page"><span>Project</span></a>
+  // 5. Sync dist/project/index.html, dist/project/about/index.html, and dist/404.html
+  const buildProjectNav = isAbout => `    <nav class="project-navigation" aria-label="Project navigation">
+      <a class="project-tab project-tab-about" data-surface="about" href="/project/about/?project=${escapeHtml(firstProject.id)}"${isAbout ? ' aria-current="page"' : ''}><span>About</span></a>
+      <a class="project-tab project-tab-index" data-surface="project" href="/project/"${isAbout ? '' : ' aria-current="page"'}><span>Project</span></a>
     </nav>`;
   const countLabel = `01 / ${String(projects.length).padStart(2, '0')}`;
   const projectShell = `      <div class="project-stage"><canvas id="project-canvas" aria-label="Project carousel. Use the project index or arrow buttons to select a work."></canvas><a class="project-fallback" href="/project/about/?project=${escapeHtml(firstProject.id)}" hidden><img alt="" width="768" height="512"></a></div>
@@ -734,7 +760,7 @@ bindTranslations([
     let html = await readFile(filePath, 'utf8');
     html = html.replace(/<html lang="[^"]*">/, `<html lang="${htmlLang}">`);
     html = replaceMarker(html, 'PROJECT-HEAD', buildProjectHead(config, { isAbout }));
-    html = replaceMarker(html, 'PROJECT-NAV', projectNav);
+    html = replaceMarker(html, 'PROJECT-NAV', buildProjectNav(isAbout));
     html = replaceMarker(html, 'PROJECT-SHELL', projectShell);
     html = replaceMarker(html, 'PROJECT-NOSCRIPT', `  <noscript><p>Browse <a href="/project/">all projects</a> or <a href="/writing/">writing</a>.</p></noscript>`);
     await writeAtomic(filePath, html);
@@ -753,6 +779,8 @@ bindTranslations([
   const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapUrls.map(u => `  <url><loc>${escapeHtml(u)}</loc></url>`).join('\n')}\n</urlset>\n`;
   await writeAtomic(resolve(distDir, 'sitemap.xml'), sitemapXml);
   await writeAtomic(resolve(distDir, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${site.origin}sitemap.xml\n`);
+  const notFoundHtml = `<!doctype html><html lang="${htmlLang}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, follow"><title>${escapeHtml(defaultLang === 'zh' ? `页面未找到 — ${site.brand}` : `Page not found — ${site.brand}`)}</title><style>body{font:18px system-ui;max-width:640px;margin:15vh auto;padding:24px;color:#111}a{color:inherit}</style><h1>${defaultLang === 'zh' ? '页面未找到。' : 'Page not found.'}</h1><p>${defaultLang === 'zh' ? '你访问的路径不存在或尚未公开。' : 'This page does not exist.'}</p><a href="/">${defaultLang === 'zh' ? '返回首页' : 'Back to the homepage'}</a></html>\n`;
+  await writeAtomic(resolve(distDir, '404.html'), notFoundHtml);
 
   return { projectCount: projects.length, postCount: posts.length, defaultLanguage: site.defaultLanguage };
 }

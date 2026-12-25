@@ -36,7 +36,8 @@ function applyTag(tag) {
     btn.setAttribute('aria-pressed', String(btn.dataset.filterTag === tag));
   }
   for (const item of items) {
-    const tags = (item.dataset.tags || '').split('|').filter(Boolean);
+    let tags = [];
+    try { tags = JSON.parse(item.dataset.tags || '[]'); } catch {}
     const show = tag === 'all' || tags.includes(tag);
     item.hidden = !show;
     if (show) visible++;

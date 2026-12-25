@@ -7,7 +7,7 @@ export const groups = [{"id":"agent","label":"AI Agent","labelZh":"AI Agent"},{"
 
 let catalog;
 const safeUrl = value => typeof value === 'string' && /^(?:https:\/\/[^\s"'<>]+|\/(?!\/)[^\s"'<>]*)$/.test(value.trim()) ? value.trim() : '';
-const mediaPathPattern = /\/media\/[A-Za-z0-9._-]+\.(?:webp|png|svg|jpe?g)$/i;
+const mediaPathPattern = /^\/media\/[A-Za-z0-9._-]+\.(?:webp|png|svg|jpe?g)$/i;
 
 function resolveLocalHref(url) {
   if (!url) return '';
@@ -43,7 +43,7 @@ function validateCatalog({ rows, display, details, siteMeta }) {
       row.id !== projectIds[index] ||
       !groupIds.has(row.group) ||
       !row.cover.startsWith(siteURL('media/')) ||
-      !mediaPathPattern.test(row.cover) ||
+      !mediaPathPattern.test('/' + row.cover.slice(siteURL('').length)) ||
       typeof row.monochrome !== 'boolean' ||
       ![row.width, row.height].every(value => Number.isInteger(value) && value > 0 && value <= 4096)
     ) {
@@ -102,8 +102,10 @@ export async function loadProjects() {
     const gallery = [item.cover];
     const media = { [item.cover]: { width: item.width, height: item.height, note: metadata.title } };
     for (const frame of detail.gallery || []) {
-      if (typeof frame?.src !== 'string' || !mediaPathPattern.test(frame.src)) continue;
-      const src = frame.src.startsWith(siteURL('media/')) ? frame.src : siteURL(frame.src.replace(/^\/+/, ''));
+      if (typeof frame?.src !== 'string') continue;
+      const rel = frame.src.startsWith(siteURL('media/')) ? '/' + frame.src.slice(siteURL('').length) : frame.src;
+      if (!mediaPathPattern.test(rel)) continue;
+      const src = siteURL(rel.replace(/^\/+/, ''));
       if (gallery.includes(src)) continue;
       gallery.push(src);
       media[src] = {

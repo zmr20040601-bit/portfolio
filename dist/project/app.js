@@ -151,7 +151,7 @@ function projectOrigin() {
     listScroll: visit.listScroll, listX: visit.listX };
 }
 function updateTitle() {
-  const brand = projects[active]?.brand || 'Ray';
+  const brand = projects[active]?.brand || 'Portfolio';
   document.title = mode === 'about' ? `${projects[active].title} — ${text('About','关于')} — ${brand}` : text(`All work — ${brand}`,`全部作品 — ${brand}`);
   const canonical=document.querySelector('link[rel="canonical"]');
   if(canonical)canonical.href=canonical.dataset.siteRoot+(mode==='about'?'project/about/?project='+projects[active].id:'project/');

@@ -52,7 +52,7 @@ function renderInline(raw) {
     const safe = safeMediaUrl(url);
     return safe ? stash(`<img src="${escapeHtml(safe)}" alt="${escapeHtml(alt)}" loading="lazy" decoding="async">`) : alt;
   });
-  text = text.replace(/\[([^\]]+)\]\(([^)\n]+)\)/g, (_, label, url) => {
+  text = text.replace(/\[([^\]]+)\]\(((?:[^()\n]|\([^()\n]*\))+)\)/g, (_, label, url) => {
     const safe = safeLinkUrl(url);
     if (!safe) return label;
     const extra = safe.startsWith('https://') ? ' target="_blank" rel="noopener noreferrer"' : '';

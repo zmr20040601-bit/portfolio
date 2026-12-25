@@ -801,7 +801,7 @@
     "connectLinks": [
       { "labelZh": "文章与想法", "labelEn": "Writing & Notes", "url": "/writing/" },
       { "labelZh": "全部作品", "labelEn": "All Projects", "url": "/project/" },
-      { "labelZh": "GitHub", "labelEn": "GitHub", "url": "https://github.com/your-handle" },
+      { "labelZh": "GitHub", "labelEn": "GitHub", "url": "https://github.com/zmr20040601-bit" },
       { "labelZh": "发送邮件", "labelEn": "Email", "url": "mailto:ray@example.com" }
     ],
     "contactDialog": {
@@ -812,7 +812,7 @@
       "items": [
         { "labelZh": "文章与想法", "labelEn": "Writing & Notes", "url": "/writing/" },
         { "labelZh": "全部项目画廊", "labelEn": "All Projects", "url": "/project/" },
-        { "labelZh": "GitHub 主页", "labelEn": "GitHub Profile", "url": "https://github.com/your-handle" },
+        { "labelZh": "GitHub 主页", "labelEn": "GitHub Profile", "url": "https://github.com/zmr20040601-bit" },
         { "labelZh": "邮箱：ray@example.com", "labelEn": "Email: ray@example.com", "url": "mailto:ray@example.com" }
       ],
       "noteZh": "你可以在 content/site.config.json 里替换成自己的真实邮箱、GitHub 和简历链接。",

@@ -40,8 +40,18 @@ test('profile copy uses safe text attribute for plain strings and links primary 
 
   const homeHtml = await readFile(resolve('dist/index.html'), 'utf8');
   assert(homeHtml.includes('<html lang="zh-CN">'));
+  assert(!homeHtml.includes('orocoa 首页'));
+  const notFoundHtml = await readFile(resolve('dist/404.html'), 'utf8');
+  assert(notFoundHtml.includes('Ray') && !notFoundHtml.includes('orocoa'));
   const projectHtml = await readFile(resolve('dist/project/index.html'), 'utf8');
+  const aboutHtml = await readFile(resolve('dist/project/about/index.html'), 'utf8');
   assert(projectHtml.includes('/assets/project-cta.css'));
+  assert(!projectHtml.includes('document-preview.css'));
+  assert(aboutHtml.includes('data-surface="about"') && /data-surface="about"[^>]*aria-current="page"/.test(aboutHtml));
+  assert(!/data-surface="project"[^>]*aria-current="page"/.test(aboutHtml));
+  const writingHtml = await readFile(resolve('dist/writing/index.html'), 'utf8');
+  assert(writingHtml.includes('property="og:title"'));
+  assert(writingHtml.includes('data-tags="['));
   const ctaCss = await readFile(resolve('dist/assets/project-cta.css'), 'utf8');
   assert(ctaCss.includes('data-primary="true"'));
 });

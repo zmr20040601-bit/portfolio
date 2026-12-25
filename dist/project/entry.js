@@ -6,7 +6,7 @@ let stylesPrepared = false, entryPending = false, loader;
 function prepareStyles() {
   if (stylesPrepared) return;
   stylesPrepared = true;
-  for (const href of ['/assets/document-preview.css', '/project/project.css']) {
+  for (const href of ['/assets/project-cta.css', '/project/project.css']) {
     const preload = document.createElement('link');
     preload.rel = 'preload'; preload.as = 'style'; preload.href = href;
     document.head.append(preload);

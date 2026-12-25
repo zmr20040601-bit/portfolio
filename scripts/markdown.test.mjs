@@ -46,6 +46,7 @@ test('renderMarkdown enforces strict link and local-only image URL rules', () =>
     '[bad-http](http://insecure.example/x)',
     '[bad-quote](https://example.com/"onclick=alert(1))',
     '[query](https://example.com/app?a=1&b=2)',
+    '[wiki](https://en.wikipedia.org/wiki/Foo_(bar))',
     '[ok-rel](/project/)',
     '![bad-ext](https://evil.example/a.png)',
     '![bad-double](/media//a.png)',
@@ -57,6 +58,7 @@ test('renderMarkdown enforces strict link and local-only image URL rules', () =>
   assert(!html.includes('http://insecure.example'));
   assert(!html.includes('onclick='));
   assert(html.includes('href="https://example.com/app?a=1&amp;b=2"'));
+  assert(html.includes('href="https://en.wikipedia.org/wiki/Foo_(bar)"'));
   assert(!html.includes('&amp;amp;'));
   assert(html.includes('<a href="/project/">ok-rel</a>'));
   assert(!html.includes('https://evil.example/a.png'));
